@@ -193,7 +193,7 @@ function _setTheme {
         }
         prompt = @{
             dir_icon = @{
-                bg = $catppuccin.Lavender
+                bg = $catppuccin.Blue
                 fg = $catppuccin.Base
             }
             dir_path = $catppuccin.Base

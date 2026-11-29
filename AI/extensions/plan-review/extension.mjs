@@ -76,7 +76,7 @@ const LENSES = {
       "unrelated coverage or new test infrastructure.",
   },
 };
-const REVIEW_AGENTS = ["rubber-duck", "general-purpose"];
+const REVIEW_AGENTS = ["general-purpose"];
 const REVIEW_RULE =
   "Read-only: never edit files, implement the plan, stage, commit, push, install, build, or run tests or setup. " +
   "Use only the supplied plan snapshot, format file, and relevant source, tests, configuration, and documentation " +

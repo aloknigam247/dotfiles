@@ -3,9 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineWorkflow, joinSession } from "@microsoft/copilot-sdk/extension";
 
-const CRITIC_AGENTS = ["rubber-duck", "general-purpose"];
+const CRITIC_AGENTS = ["general-purpose"];
 // Workflow-declared agents get no file or shell tools, so lenses run as a built-in catalog agent.
-const LENS_AGENTS = ["rubber-duck", "general-purpose"];
+const LENS_AGENTS = ["general-purpose"];
 const LOCAL_REVIEW_RULE =
   "Use only this repository's local diff and relevant source, tests, configuration, and documentation; follow " +
   "code references only as needed to verify findings. Do not use web searches or fetches, remote GitHub lookups, " +

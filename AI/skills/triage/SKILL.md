@@ -117,7 +117,7 @@ Keep labels short, with no `#` or `{}` inside them. Flowchart label lines are at
 ## Review and acceptance
 
 Write separate GUID-named drafts in the checkout's ignored `tmp` directory. Keep titles separate from publishable
-bodies. Have a fresh independent rubber-duck reviewer check the drafts against the request and investigation.
+bodies. Have a fresh independent general-purpose reviewer check the drafts against the request and investigation.
 If that reviewer is unavailable, report it and ask before substituting a review method.
 
 Reject unsupported claims, missing requirements or edge cases, weak or infeasible tests, false dependencies,
