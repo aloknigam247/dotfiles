@@ -434,11 +434,8 @@ function bat {
 
 $copilot_model = "auto"
 
-function _CopilotModelArgs([string[]]$argList) {
-    if ($argList -ccontains "--continue" -or $argList -ccontains "--resume" -or $argList -clike "--resume=*") {
-        return
-    }
-    "--model", $copilot_model
+function _IsCopilotResuming([string[]]$argList) {
+    $argList -ccontains "--continue" -or $argList -ccontains "--resume" -or $argList -clike "--resume=*"
 }
 
 function agency {
@@ -451,7 +448,7 @@ function agency {
     $first = if ($parsed.Args.Count) { $parsed.Args[0] } else { $null }
     $isCopilot = $first -and ($first -in @("copilot", "cp"))
     $isSubcommand = $first -and ((Get-AgencySubcommands) -contains $first)
-    $modelArgs = @(_CopilotModelArgs $parsed.Args)
+    $modelArgs = if (-not (_IsCopilotResuming $parsed.Args)) { "--model", $copilot_model }
     $root_dir = $parsed.RootDir
 
     if (-not ($isSubcommand -or $isCopilot)) {
@@ -490,7 +487,7 @@ function copilot {
         Write-Error $_
         return
     }
-    $modelArgs = @(_CopilotModelArgs $parsed.Args)
+    $modelArgs = if (-not (_IsCopilotResuming $parsed.Args)) { "--model", $copilot_model }
     $root_dir = $parsed.RootDir
 
     wt -f -d $root_dir pwsh -c {
