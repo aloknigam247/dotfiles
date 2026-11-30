@@ -328,13 +328,20 @@ The subagent must return:
    The workflow resolves the issue from the plan frontmatter and supplies its body to every reviewer. A changed
    plan requires a new run, not a resumed review of the old snapshot.
 
-   Fix accepted high- and medium-severity findings in the plan and rerun before presenting it. Accepted low-severity
-   findings are advisory: include them in the summary, but they do not require a plan edit, rerun, or waiver.
-   Downvoted and rejected findings do not block. After three complete review rounds, present any remaining accepted
-   findings with the unchanged, reviewed plan for explicit user waiver, edit, or rejection; never silently treat
-   them as resolved.
-3. Summarize the reviewed plan in chat, including any unresolved accepted findings and advisory findings
-   (concise — the file has the detail).
+   Use the critic's category and final severity, not the lens's original priority:
+   - `accepted` contains valid medium/high improvements, including findings downvoted from high to medium.
+     Apply them to the plan without asking the user to adjudicate: close gaps, cover missed cases, and prevent
+     implementation breakage within the agreed scope. Rerun after editing.
+   - `conflicts` contains valid medium/high conflicts with the issue or request. Use `ask_user` to clarify the
+     conflicting requirements before changing the disputed behavior. Record the resolution in the plan's Overview
+     and rerun; do not change the issue unless separately authorized through `triage`.
+   - `ignored` and `rejected` need no edits, reruns, summary, or waiver. This includes scope increases and all
+     low-priority comments, including those downvoted to low.
+
+   Present the plan only when `accepted` and `conflicts` are empty. If improvements cannot be safely resolved or
+   remain after three complete review rounds, stop and report the blocker; do not ask for routine comment-by-comment
+   approval or silently treat findings as resolved.
+3. Summarize the reviewed plan in chat (concise — the file has the detail).
 4. **⛔ HARD RULE — ALWAYS open the plan in mdview before asking for acceptance. No exceptions.**
    The `ask_user` accept/edit/reject gate in step 5 chat summary alone is never sufficient. Render the plan
    file with the release binary:
@@ -346,8 +353,8 @@ The subagent must return:
    before asking for acceptance.
 5. `ask_user`: **accept / edit / reject**. On "edit", let the user edit the plan file, wait for
    confirmation, re-read it, and repeat step 4.2 before re-presenting. Recheck the plan hash before accepting
-   approval; any edit invalidates the review. Implementation requires explicit waiver of any remaining accepted
-   findings; advisory findings do not require waiver. On "reject", delete the plan file and stop.
+   approval; any edit invalidates the review. Require the plan-review gate in step 4.2 to pass before implementation.
+   On "reject", delete the plan file and stop.
 
 **Make zero edits to any tracked file before acceptance** (repro artifacts per step 2 excepted). The
 non-invasive repro from step 2 is the only pre-acceptance artifact.

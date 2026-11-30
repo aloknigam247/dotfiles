@@ -91,11 +91,13 @@ const VERDICTS_SCHEMA = {
       items: {
         additionalProperties: false,
         properties: {
+          category: { enum: ["conflict", "improvement", "scope-increase"], type: "string" },
           id: { type: "string" },
           reason: { type: "string" },
+          severity: { enum: ["high", "medium", "low"], type: "string" },
           verdict: { enum: ["accept", "downvote", "reject"], type: "string" },
         },
-        required: ["id", "reason", "verdict"],
+        required: ["category", "id", "reason", "severity", "verdict"],
         type: "object",
       },
       type: "array",
@@ -202,14 +204,14 @@ const planReview = defineWorkflow({
     },
     description:
       "Review an implementation plan with design, evidence, performance, scope, structure, and test lenses, " +
-      "then have a critic accept, downvote, or reject each finding against the linked issue. args: { format, " +
-      "plan, worktree } - absolute paths to the fix-issue SKILL.md, plan file, and target checkout root.",
+      "then classify and prioritize findings as improvements, conflicts, or scope increases against the linked " +
+      "issue. args: { format, plan, worktree } - absolute paths to the fix-issue SKILL.md, plan file, and target " +
+      "checkout root.",
     name: "plan-review",
     phases: [{ title: "Scope" }, { title: "Review" }, { title: "Critique" }, { title: "Report" }],
   },
   run: async (ctx) => {
-    const buckets = { accept: "accepted", downvote: "downvoted", reject: "rejected" };
-    const report = { accepted: [], advisory: [], downvoted: [], rejected: [], unreviewed: [] };
+    const report = { accepted: [], conflicts: [], ignored: [], rejected: [], unreviewed: [] };
     ctx.phase("Scope");
     const scope = await ctx.step("scope-v2", () => resolveScope(ctx.args));
     const brief = reviewBrief(scope);
@@ -233,14 +235,24 @@ Prefer fewer certain findings; return an empty list when none remain.`, `review:
 
 You are the critic of this plan review. The task is the issue identified in the plan frontmatter; read its body
 in the supplied issue snapshot. Verify every finding against the plan, issue requirements, and source.
-Give exactly one verdict per finding id:
-- accept only when the finding shows that the plan misses an issue requirement, breaks existing behavior, or
-  introduces a concrete defect. Cite the requirement or source evidence in the reason.
-- downvote valid suggestions that do not meet those criteria, including optional improvements, style or diagram
-  nits, and extra tests, dependencies, or infrastructure the issue does not require.
+Give exactly one verdict per finding id, including a category and final severity.
+Classify the suggested change, not just the defect it identifies:
+- conflict: the suggestion contradicts the issue or user request, or requires clarification of incompatible or
+  ambiguous requirements. Respect user clarifications recorded in the plan's Overview; do not reopen resolved conflicts.
+- improvement: closes a gap, covers a missed case, corrects the plan to meet the request, or prevents concrete
+  breakage from implementation within the agreed scope. Necessary integration and regression coverage are improvements,
+  not scope increases. A plan violating a clear requirement can be corrected as an improvement without clarification.
+- scope-increase: adds an independent goal, unrelated behavior, speculative infrastructure, or unrelated test coverage
+  beyond what is needed to complete the request safely. If it also contradicts an explicit request, classify as conflict.
+Decide validity and priority separately from category:
+- accept supported findings at their original severity, including necessary plan improvements.
+- downvote valid but overstated findings to a lower severity: high may become medium or low; medium may become low.
 - reject findings that are incorrect, unsupported, or duplicates (name the kept id).
-Do not accept a finding solely because it would improve the plan or add evidence. Do not fetch the issue again.
-Give a concise, evidence-based reason for each verdict.
+Never raise severity; accept and reject retain the original severity. Low = optional; medium = should fix before
+implementation; high = likely incorrect implementation. Optional suggestions and style or diagram nits are low.
+Low-severity findings, including those downvoted to low, and scope increases are ignored. Valid medium/high improvements
+are applied automatically; only valid medium/high conflicts need user clarification. Do not fetch the issue again.
+Give a concise reason citing the requirement or source evidence for the category, verdict, and final severity.
 Findings:
 ${JSON.stringify(findings, null, 2)}`, "critic", VERDICTS_SCHEMA) : null;
     const critic = findings.length ? (critique?.agent ?? "failed") : "skipped";
@@ -250,12 +262,32 @@ ${JSON.stringify(findings, null, 2)}`, "critic", VERDICTS_SCHEMA) : null;
     for (const finding of findings) {
       const matches = verdicts.filter((verdict) => verdict.id === finding.id);
       const verdict = matches.length === 1 ? matches[0] : null;
-      const entry = verdict ? { ...finding, reason: verdict.reason } : finding;
-      const bucket = buckets[verdict?.verdict] ?? "unreviewed";
-      report[bucket === "accepted" && finding.severity === "low" ? "advisory" : bucket].push(entry);
+      if (!verdict || (verdict.verdict === "downvote"
+        ? SEVERITY_ORDER[verdict.severity] <= SEVERITY_ORDER[finding.severity]
+        : verdict.severity !== finding.severity)) {
+        ctx.log(`Missing, duplicate, or invalid priority verdict for ${finding.id}`);
+        report.unreviewed.push(finding);
+        continue;
+      }
+      const entry = {
+        ...finding,
+        category: verdict.category,
+        reason: verdict.reason,
+        severity: verdict.severity,
+        verdict: verdict.verdict,
+      };
+      if (verdict.verdict === "reject") {
+        report.rejected.push(entry);
+      } else if (entry.severity === "low" || entry.category === "scope-increase") {
+        report.ignored.push(entry);
+      } else if (entry.category === "conflict") {
+        report.conflicts.push(entry);
+      } else {
+        report.accepted.push(entry);
+      }
     }
     report.accepted.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
-    report.advisory.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+    report.conflicts.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
     return {
       critic,
       failedLenses,
