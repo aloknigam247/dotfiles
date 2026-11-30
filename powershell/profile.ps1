@@ -434,6 +434,10 @@ function bat {
 
 $copilot_model = "auto"
 
+function _IsCopilotResuming([string[]]$argList) {
+    $argList -ccontains "--continue" -or $argList -ccontains "--resume" -or $argList -clike "--resume=*"
+}
+
 function agency {
     try {
         $parsed = _ParseRootArg $args
@@ -444,6 +448,7 @@ function agency {
     $first = if ($parsed.Args.Count) { $parsed.Args[0] } else { $null }
     $isCopilot = $first -and ($first -in @("copilot", "cp"))
     $isSubcommand = $first -and ((Get-AgencySubcommands) -contains $first)
+    $modelArgs = if (-not (_IsCopilotResuming $parsed.Args)) { "--model", $copilot_model }
     $root_dir = $parsed.RootDir
 
     if (-not ($isSubcommand -or $isCopilot)) {
@@ -451,7 +456,7 @@ function agency {
     }
 
     wt -f -d $root_dir pwsh -c {
-        param([string[]]$argList, $copilot_model, $isCopilot, $isSubcommand)
+        param([string[]]$argList, [string[]]$modelArgs, $isCopilot, $isSubcommand)
 
         if (-not (Get-Command agency.exe -ErrorAction SilentlyContinue)) {
             Write-Host "agency not installed - installing via aka.ms/InstallTool.ps1..." -ForegroundColor Yellow
@@ -461,7 +466,7 @@ function agency {
         if ($isSubcommand -or $isCopilot) {
             agency.exe @argList
         } else {
-            agency.exe copilot --model $copilot_model @argList --allow-all
+            agency.exe copilot @modelArgs @argList --allow-all
         }
 
         $ok = $?
@@ -470,7 +475,7 @@ function agency {
         } elseif (-not $ok) {
             Read-Host -Prompt "Agency exited with error, press any key to exit"
         }
-    } -args $parsed.Args, $copilot_model, $isCopilot, $isSubcommand
+    } -args $parsed.Args, $modelArgs, $isCopilot, $isSubcommand
 }
 
 function copilot {
@@ -482,13 +487,14 @@ function copilot {
         Write-Error $_
         return
     }
+    $modelArgs = if (-not (_IsCopilotResuming $parsed.Args)) { "--model", $copilot_model }
     $root_dir = $parsed.RootDir
 
     wt -f -d $root_dir pwsh -c {
-        param([string[]]$argList, $copilot_model)
-        copilot.exe --model $copilot_model @argList --allow-all
+        param([string[]]$argList, [string[]]$modelArgs)
+        copilot.exe @modelArgs @argList --allow-all
         if ($? -eq $False) { Read-Host -Prompt "Copilot exited with error, press any key to exit" }
-    } -args $parsed.Args, $copilot_model
+    } -args $parsed.Args, $modelArgs
 }
 
 function e {
