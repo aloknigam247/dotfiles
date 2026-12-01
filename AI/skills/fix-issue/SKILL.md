@@ -330,17 +330,17 @@ The subagent must return:
 
    Use the critic's category and final severity, not the lens's original priority:
    - `accepted` contains valid medium/high improvements, including findings downvoted from high to medium.
-     Apply them to the plan without asking the user to adjudicate: close gaps, cover missed cases, and prevent
-     implementation breakage within the agreed scope. Rerun after editing.
+     Apply them to the plan without asking the user to adjudicate: close gaps, cover missed cases, prevent
+     implementation breakage within the agreed scope, and drop or reuse unneeded work. Rerun after editing.
    - `conflicts` contains valid medium/high conflicts with the issue or request. Use `ask_user` to clarify the
      conflicting requirements before changing the disputed behavior. Record the resolution in the plan's Overview
      and rerun; do not change the issue unless separately authorized through `triage`.
    - `ignored` and `rejected` need no edits, reruns, summary, or waiver. This includes scope increases and all
      low-priority comments, including those downvoted to low.
 
-   Present the plan only when `accepted` and `conflicts` are empty. If improvements cannot be safely resolved or
-   remain after three complete review rounds, stop and report the blocker; do not ask for routine comment-by-comment
-   approval or silently treat findings as resolved.
+   Present the plan only when `accepted` and `conflicts` are empty. If an improvement cannot be safely resolved,
+   stop and report the blocker; do not ask for routine comment-by-comment approval or silently treat findings as
+   resolved.
 3. Summarize the reviewed plan in chat (concise — the file has the detail).
 4. **⛔ HARD RULE — ALWAYS open the plan in mdview before asking for acceptance. No exceptions.**
    The `ask_user` accept/edit/reject gate in step 5 chat summary alone is never sufficient. Render the plan

@@ -54,11 +54,18 @@ const LENSES = {
       "Ignore micro-optimizations and cold paths.",
   },
   scope: {
-    heading: "Scope and simplicity",
+    heading: "Scope",
+    task: "Compare the plan with the issue requirements. Find missing requirements and unrelated work.",
+  },
+  simplification: {
+    heading: "Simplification",
     task:
-      "Compare the plan with the issue requirements. Find missing requirements, unrelated work, unnecessary " +
-      "dependencies or infrastructure, and existing helpers or platform features it should reuse. Recommend " +
-      "only a smaller complete solution, not speculative extensibility.",
+      "Assume a simpler complete solution exists and try to prove it. Question every added file, abstraction, " +
+      "dependency, option, step, and test against the issue requirements and source. Look for existing helpers, " +
+      "platform features, or conventions that already do the work, steps that can be removed or merged, and " +
+      "changes whose absence still meets every requirement. Report a finding only with evidence: cite the plan " +
+      "line and the source file:line or issue requirement that shows the simpler path, name what the plan can " +
+      "drop or reuse, and confirm every requirement stays met. Do not propose speculative extensibility.",
   },
   structure: {
     heading: "Plan structure",
@@ -203,10 +210,10 @@ const planReview = defineWorkflow({
       type: "object",
     },
     description:
-      "Review an implementation plan with design, evidence, performance, scope, structure, and test lenses, " +
-      "then classify and prioritize findings as improvements, conflicts, or scope increases against the linked " +
-      "issue. args: { format, plan, worktree } - absolute paths to the fix-issue SKILL.md, plan file, and target " +
-      "checkout root.",
+      "Review an implementation plan with design, evidence, performance, scope, simplification, structure, and " +
+      "test lenses, then classify and prioritize findings as improvements, conflicts, or scope increases against " +
+      "the linked issue. args: { format, plan, worktree } - absolute paths to the fix-issue SKILL.md, plan file, " +
+      "and target checkout root.",
     name: "plan-review",
     phases: [{ title: "Scope" }, { title: "Review" }, { title: "Critique" }, { title: "Report" }],
   },
@@ -242,6 +249,7 @@ Classify the suggested change, not just the defect it identifies:
 - improvement: closes a gap, covers a missed case, corrects the plan to meet the request, or prevents concrete
   breakage from implementation within the agreed scope. Necessary integration and regression coverage are improvements,
   not scope increases. A plan violating a clear requirement can be corrected as an improvement without clarification.
+  Dropping or reusing work the plan does not need, while every requirement stays met, is an improvement.
 - scope-increase: adds an independent goal, unrelated behavior, speculative infrastructure, or unrelated test coverage
   beyond what is needed to complete the request safely. If it also contradicts an explicit request, classify as conflict.
 Decide validity and priority separately from category:
