@@ -55,7 +55,7 @@
   ],
   "enabledPlugins": {
     "browser-use": true,
-    "computer-use": false
+    "computer-use": true
   },
   "experimental": true,
   "extensions": {
@@ -105,7 +105,7 @@
         "model": "inherit"
       },
       "rubber-duck": {
-        "model": "complementary"
+        "model": "inherit"
       },
       "task": {
         "model": "inherit"
@@ -145,7 +145,7 @@
   "fusionTier": "max",
   "ahpEnvironment": {
     "computeId": "6a5be773-cf74-4826-9ae3-114fa007f4be",
-    "acceptRemoteConnections": false,
+    "acceptRemoteConnections": true,
     "allowCreatingNewSessions": false,
     "outgoingConnections": [
       {
