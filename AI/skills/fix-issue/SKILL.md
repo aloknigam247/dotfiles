@@ -495,7 +495,7 @@ cleanup.
    - **Summary** of the change.
    - **Testing** — the commands run and their results.
    - A closing link: `Closes #<work-issue-number>`. If a sub-issue was worked, also add
-     `Part of #<parent-issue-number>` — and **do not** close the parent.
+     `Part of #<parent-issue-number>` — never use a PR closing keyword for an ancestor.
 4. Report the PR URL.
 
 ### 8. Fix the PR build
@@ -580,8 +580,6 @@ Once checks are green and [mandatory code review](#mandatory-code-review) is cur
    review, (b) merge on their say-so (`gh pr merge`), or (c) leave it open. **Never merge without an
    explicit instruction.**
 3. If the user asks you to merge, confirm [mandatory code review](#mandatory-code-review) is current before merging.
-   Confirm afterwards that the work issue auto-closed via the `Closes` link, and remind them that each remaining
-   sub-task on the parent issue needs a fresh run of this skill.
 4. If the user leaves the PR open and later comes back with more feedback, go back to **step 9** —
    the "all comments closed" bar applies to every round.
 
@@ -595,8 +593,18 @@ to date. Do **not** leave them on a stale default branch.
    gh pr view <pr> --json state,mergedAt,mergeCommit,url
    gh issue view <work-issue-number> --json state,closedAt
    ```
-   If the issue did not auto-close, close it manually and say why the `Closes` link did not fire.
-2. **Switch to the default branch and pull** in the main checkout (not the worktree, which is about
+   Proceed only if the PR is `MERGED`. If the work issue did not auto-close, close it manually, confirm it is `CLOSED`,
+   and report that it needed manual closure.
+2. **Check ancestors from the closed work issue upward.** At each level:
+   - Look up the current issue's native GraphQL `parent { url state }`. A successful lookup with no parent ends the
+     walk. If the parent is already `CLOSED`, use it as the current issue and continue without closing it again.
+   - For an open parent, fetch every page of `repos/<parent-owner>/<parent-repo>/issues/<parent-number>/sub_issues`.
+     If any direct child is open or the parent's own acceptance criteria are unmet, leave it open, report the
+     remaining work, and stop the walk.
+   - Otherwise run `gh issue close <parent-url> --reason completed`. Confirm `gh issue view <parent-url> --json state`
+     returns `CLOSED` before continuing from that parent. If a lookup or closure fails or eligibility is unclear,
+     report where the walk stopped; do not close any higher ancestor.
+3. **Switch to the default branch and pull** in the main checkout (not the worktree, which is about
    to be removed):
    ```pwsh
    git -C <repo-root> switch <default-branch>
@@ -607,13 +615,13 @@ to date. Do **not** leave them on a stale default branch.
    `git log --oneline origin/<default-branch>..HEAD`, then `git rebase origin/<default-branch>` to
    replay them, and tell the user exactly which commits are still unpushed and how to push or drop
    them.
-3. **Rebuild if the merge changed anything buildable.** Merged commits from other people can land
+4. **Rebuild if the merge changed anything buildable.** Merged commits from other people can land
    alongside yours. Build the whole project, not just your target — a new test file or source file
    added by the merge will not exist as a build artifact otherwise, and test runners will fail with
    "executable not found".
-4. **Re-run the test suite against the merged code.** Your branch passing is not the same as the
+5. **Re-run the test suite against the merged code.** Your branch passing is not the same as the
    merge result passing; a semantic conflict only shows up post-merge. Paste the result.
-5. **Confirm the shipped artifact is rebuilt from merged code**, using the same staleness check from
+6. **Confirm the shipped artifact is rebuilt from merged code**, using the same staleness check from
    step 6 (mtime vs. merge commit time; force-rebuild if the linker skipped it).
 
 If anything fails here, treat it as a live regression and fix it — do not close out the run with a
