@@ -10,6 +10,10 @@ $files_copy = @{
     "settings.json" = "~\.copilot\settings.json"
 }
 
+@npm_pkgs = @(
+    "@opencode/cli"
+)
+
 $pip_pkgs = @(
     "python-pptx"
     "pywin32"
