@@ -78,7 +78,7 @@ Never distinguish paths or Git branches only by capitalization.
 
 ## Git
 
-* Always use **conventional commit** message style: `<type>: <description>`. Common types: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `perf`, `ci`, `style`, `build`.
+* Use conventional commit messages. Follow the allowed types and format in "Commit message rules" below.
 * Choose the type by the change's effect, not by whether the task says "add" or "fix". Use `feat`, `fix`, or `perf` for changes to shipped product behavior. For support-only changes, use the appropriate type (`build`, `chore`, `ci`, `docs`, or `test`), even when correcting a defect. Use `refactor` for restructuring without behavior changes. A scope identifies the area; it does not change the meaning of the type.
 * Use the same **conventional commit** format for **PR titles**: `<type>[(<scope>)]: <description>`, using the same set of types. Always prefer including a `<scope>`: use a matching scope from the repo's `.commitlint-scopes.json` when one fits. Whenever a high-confidence scope applies but is missing from the allowlist — or the allowlist file does not exist yet — always proactively suggest that scope and ask the user before adopting it (creating or extending `.commitlint-scopes.json`, per the scope rule below); never invent an unlisted scope silently. Only omit the scope when no high-confidence scope applies.
 
@@ -108,12 +108,8 @@ When working with Azure DevOps CLI (az boards, az repos), always include --proje
 
 ## Workflow
 
-* Default to discussion. When I ask a how/why/what/should question, answer in words and lay
-  out options — do not install packages, run commands, write, or edit files until I explicitly
-  ask for a plan or say "implement". Treat design questions as read-only.
-* Read-only investigation to answer a question is fine (view/grep/glob). The line is mutating
-  or installing — no package installs, no scripts that change state, no file writes — without
-  an explicit go-ahead.
+* Questions and planning requests allow discussion and read-only investigation, not implementation.
+* Change files, install packages, or run actions that change state only when I explicitly request or approve that work.
 
 ## Engineering priorities
 
@@ -155,3 +151,8 @@ When working with Azure DevOps CLI (az boards, az repos), always include --proje
 * Minimize reading effort. Use simple, direct words and the shortest response that preserves intent and meaning.
 * Include only the context and explanation needed to understand or act. Avoid filler, repetition, and
   over-explaining, but keep essential details and caveats.
+* Give the main answer first, then explain what matters.
+* Keep uncertainty explicit; brevity must not make a guess sound certain.
+* Speak like a helpful colleague. Use complete sentences, not clipped or caveman-style fragments.
+* Use headings, lists, and tables only when they help; prefer natural conversation over report-style replies.
+* Use technical terms only when useful, and explain unfamiliar ones in everyday words.
