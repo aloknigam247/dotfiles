@@ -10,7 +10,7 @@ $files_copy = @{
     "settings.json" = "~\.copilot\settings.json"
 }
 
-@npm_pkgs = @(
+$npm_pkgs = @(
     "@opencode/cli"
 )
 
