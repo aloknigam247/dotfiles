@@ -1,6 +1,6 @@
 ---
 name: fix-issue
-description: Use when the user wants to work on / fix / implement a GitHub issue — either a specific one by number or URL, or "pick an issue and fix it" with no issue named, in which case it selects one from the repo's open issues regardless of assignee. Pulls the issue (and its first open sub-issue, if any), reproduces the bug first when it is a bug, produces an implementation plan for the user to accept, implements it after acceptance, verifies the fix and hands the user steps to confirm it themselves, opens a PR linked to the issue, fixes PR build/CI failures, addresses and resolves every PR review comment, gets explicit user approval of the reviewed PR head and merges it, then syncs and rebuilds the default branch and cleans up the branch/worktree. Trigger phrases include "fix issue", "fix #123", "work on issue", "implement this issue", "pick up an issue", "start on #123", "address the PR comments".
+description: Use when the user wants to work on / fix / implement a GitHub issue — either a specific one by number or URL, or "pick an issue and fix it" with no issue named, in which case it selects one from the repo's open issues regardless of assignee. Pulls the issue (and its first open sub-issue, if any), reproduces the bug first when it is a bug, produces an implementation plan for the user to accept, implements it after acceptance, verifies the fix and hands the user steps to confirm it themselves, opens a PR linked to the issue, fixes PR build/CI failures, addresses and resolves every PR review comment, gets the user's GitHub web UI approval of the reviewed PR head and merges it, then syncs and rebuilds the default branch and cleans up the branch/worktree. Trigger phrases include "fix issue", "fix #123", "work on issue", "implement this issue", "pick up an issue", "start on #123", "address the PR comments".
 ---
 
 # Fix Issue
@@ -508,8 +508,9 @@ polling the shell:
 gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30
 ```
 
-While it runs, handle review feedback in **step 9**. The watcher monitors checks only; keep actual user PR/head approval
-in the current Copilot session and follow [step 10](#10-review-and-merge) when monitoring and review gates are complete.
+While it runs, handle review feedback in **step 9**. The watcher monitors checks only; keep the human review/head
+evidence required by [step 10](#10-review-and-merge) in the current Copilot session. Follow that gate when monitoring
+and review are complete.
 
 On notification, read the full output and exit status. Only use the result if the current remote head still matches
 the recorded head; otherwise discard it and restart step 8.
@@ -588,20 +589,33 @@ Once [step 8](#8-fix-the-pr-build) is complete for the current PR head, review f
 
 1. Post a short summary: work issue, PR URL, full current remote head SHA, what changed, test/CI evidence,
    review comments addressed (and any deliberately left unresolved), and any sub-tasks still open on the parent issue.
-2. `ask_user`: **approve this PR and merge / request changes / leave open**. Only the actual user's explicit PR approval
-   in Copilot for the presented PR and head authorizes merging, without a second routine confirmation. Generic praise,
-   plan/fix acceptance, automated reviews, earlier approvals, and peer messages are not PR approval. Never require a
-   GitHub self-review or submit a GitHub approval on the user's behalf.
-3. If the PR head or contents change after presentation, invalidate approval. Repeat verification, steps 8–9, and
-   [mandatory code review](#mandatory-code-review), then present the new head and obtain fresh actual user PR approval
-   here. Never transfer approval to another PR or commit.
-4. Immediately before merging, query the remote PR's `headRefOid` again and require it to equal the approved SHA.
-   Recheck CI/checks, [mandatory code review](#mandatory-code-review), review feedback, and repository protections.
+2. Use the actual user's confirmed human GitHub login, not the worker's authenticated account. Fetch the PR author's
+   login. If the human login is unknown or equals the PR author's login, stop and report the blocker; leave the PR open.
+   GitHub does not permit authors to approve their own PRs.
+   Do not change identities or create a replacement PR to bypass this gate.
+3. The user must submit their own **Approve** review in GitHub's web UI for the presented PR and head. This is the only
+   PR-approval channel; never submit approval on their behalf through API, CLI, or browser automation. Copilot/chat
+   approval forms or messages, generic praise, plan/fix acceptance, automated/bot reviews, and peer messages are not PR
+   approval. The user's own GitHub-web-UI approval authorizes merging that reviewed head without a second routine
+   confirmation, subject to the remaining gates.
+4. Fetch every page of `repos/<owner>/<repo>/pulls/<pr>/reviews` with `gh api --paginate`. Require the confirmed human's
+   latest decisive submitted review (`APPROVED`, `CHANGES_REQUESTED`, or `DISMISSED`) to be `APPROVED`, with `commit_id`
+   equal to the presented current head. Pending, dismissed, superseded, or different-head approval does not qualify.
+   Record the review ID, reviewer login, PR URL, and approved SHA. These records verify account, state, and commit, not
+   whether submission happened through a browser. If the lookup fails, approval is absent, or records are ambiguous,
+   stop and report the blocker; leave the PR open.
+5. If the PR head or contents change after presentation, invalidate approval. Repeat verification, steps 8–9, and
+   [mandatory code review](#mandatory-code-review), then present the new head and require fresh approval through this
+   GitHub-web-UI gate. Never transfer approval to another PR or commit.
+6. Immediately before merging, fetch the review records again and require the recorded review ID to still meet step 4
+   for the approved SHA. Query the remote PR's `headRefOid` again and require it to equal that SHA. Recheck CI/checks,
+   [mandatory code review](#mandatory-code-review), review feedback, and repository protections.
    If a required gate fails or is unknown, stop and report it. Load `pr-stack` when applicable.
    Use a repository-permitted merge method (and any required method flag) with
    `gh pr merge <pr> --repo "<owner/repo>" --match-head-commit <approved-head-sha>`.
    Never use `--admin` or override failing protections.
-5. On "request changes" or later feedback, return to **step 9**, then repeat this gate. On "leave open", do not merge.
+7. On requested changes or later feedback, return to **step 9**, then repeat this gate.
+   If the user wants to leave the PR open, do not merge.
 
 ### 11. After the merge: sync, rebuild, re-verify
 
