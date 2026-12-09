@@ -500,14 +500,25 @@ cleanup.
 
 ### 8. Fix the PR build
 
-Watch CI and drive it to green:
+Immediately after PR creation, record its number and current remote `headRefOid`. Stop any superseded watcher, then
+start this watch in the shell tool's attached background mode, using its completion notification rather than
+polling the shell:
 
-```pwsh
-gh pr checks <pr> --watch --interval 30
+```ps1
+gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30
 ```
 
-It blocks until every check concludes and exits nonzero if any failed. For a failed check, read the
-failing steps' log with `gh run view <run-id> --log-failed` (the run ID is in the check's URL).
+While it runs, handle review feedback in **step 9**. The watcher monitors checks only; keep actual user PR/head approval
+in the current Copilot session and follow [step 10](#10-review-and-merge) when monitoring and review gates are complete.
+
+On notification, read the full output and exit status. Only use the result if the current remote head still matches
+the recorded head; otherwise discard it and restart step 8.
+[Step 10](#10-review-and-merge) governs invalidated approval.
+Also verify workflow runs for that head have finished successfully; pending runs keep this gate closed. Handle failures
+and no-checks output below. For other watcher errors, stop and report unknown CI.
+
+For a failed check, read the failing steps' log with `gh run view <run-id> --log-failed` (the run ID is in the
+check's URL).
 
 For each failure:
 
@@ -522,10 +533,10 @@ and do not silently absorb it into this PR.
 
 Re-run a flaky-looking failure once before treating it as real, and say so if a rerun was needed.
 
-If **no checks are ever reported** (`gh pr checks` keeps reporting no checks), the repo may
-have no CI on PRs. After ~2 minutes of nothing, stop polling, confirm with the user whether CI is
-expected, and if not, skip to step 9 — noting explicitly that the PR has no CI coverage and local
-test results are the only evidence.
+If **no checks are ever reported** (`gh pr checks` reports no checks), an empty list is not a failed run.
+If the repository documents no CI on PRs, continue to step 9. Otherwise, after ~2 minutes of no checks, stop polling
+and confirm with the user whether CI is expected; if not, continue to step 9. Whenever CI is skipped, note explicitly
+that the PR has no CI coverage and local test results are the only evidence.
 
 ### 9. Resolve every review comment
 
@@ -572,7 +583,8 @@ Repeat this step for each new round of review feedback until no open threads rem
 
 ### 10. Review and merge
 
-Once checks are green and [mandatory code review](#mandatory-code-review) is current:
+Once [step 8](#8-fix-the-pr-build) is complete for the current PR head, review feedback is handled, and
+[mandatory code review](#mandatory-code-review) is current:
 
 1. Post a short summary: work issue, PR URL, full current remote head SHA, what changed, test/CI evidence,
    review comments addressed (and any deliberately left unresolved), and any sub-tasks still open on the parent issue.
