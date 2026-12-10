@@ -21,4 +21,5 @@ $pip_pkgs = @(
 
 $winget_pkgs = @(
     "GitHub.Copilot"
+    "GitHub.CopilotApp"
 )
