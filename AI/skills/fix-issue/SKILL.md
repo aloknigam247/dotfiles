@@ -289,9 +289,9 @@ The subagent must return:
    Section rules:
 
    - Add **Root cause** after **Overview** only for bugs. Omit it for every other type.
-   - **Approach** explains the design in plain language. Use the `diagram` skill when available to
-     select the provider. Include each diagram needed to explain a distinct design concern without
-     repeating the same information:
+   - **Approach** explains the design in plain language. Use concise bullets where they make distinct steps or decisions
+     easier to follow than a paragraph; keep connected explanations in prose. Use the `diagram` skill when available to
+     select the provider. Include each diagram needed to explain a distinct design concern without repeating information:
      - a class diagram is mandatory when classes, interfaces, public APIs, or ownership change;
      - a sequence or flowchart is required when event, request, lifecycle, or data flow changes;
      - a state diagram is required when behavior depends on meaningful state transitions;
@@ -300,12 +300,10 @@ The subagent must return:
      Omit diagrams only when the change has no structural or runtime design worth showing.
    - A class diagram shows ownership and dependencies plus the proposed public properties, methods,
      signals, and key private state. Include design-relevant members, not every implementation helper.
-   - Draw each diagram as a diff against the current design. Mark every element and edge as added
-     (green, `+`), changed (amber, `~`, old → new), removed (red, dashed, struck through, `−`), or
-     unchanged (grey, unmarked). Put the marker and color in the label, not only in fill or stroke.
-     Show unchanged elements only as context for the change. When one diagram cannot show the change
-     clearly, draw before and after diagrams with the same markings. Add a one-line legend before the
-     first diagram.
+   - Draw each diagram as a diff against the current design. Use color alone to distinguish added elements and edges
+     (green), changed (amber), removed (red), and unchanged (grey). Do not add change-status symbols or prefixes to labels.
+     Show unchanged elements only as context for the change. When one diagram cannot show the change clearly, draw
+     before and after diagrams with the same colors. Add a one-line color legend before the first diagram.
    - **Detailed changes** says what changes in each file without embedding large code snippets. Name
      each added or changed class/interface and its proposed members, properties, signals, schema
      fields, or configuration keys so the design surface is reviewable before implementation.
