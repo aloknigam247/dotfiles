@@ -9,7 +9,14 @@ name: triage
 
 # Triage: shared personal skill
 
-Prepare an actionable issue for an implementer with no conversation history. Do not implement the task during triage.
+Scope the smallest complete solution to the user's current problem, reusing existing capabilities. Do not add work
+merely because it is useful, customary, or might be needed later. Give an implementer without this conversation only
+what is needed to act and judge completion: the problem, required outcome, material constraints, and sufficient
+evidence of success. Specify implementation details only to resolve material ambiguity or risk. Scale structure and
+detail to the task, reference authoritative guidance instead of repeating it, and retain necessary correctness,
+safety, scope boundaries, and evidence. Minimal means sufficient, not merely shorter.
+
+Do not implement the task during triage.
 
 ## Load the repository policy
 
@@ -26,9 +33,10 @@ conventions already defined in repository guides. If policy is missing or contra
    Resolve ambiguous scope with `ask_user`.
 2. Give a fresh general-purpose investigator the clarified task, target checkout, repository policy, and relevant
    guides. Request source-backed findings, not implementation. For a spike, map the questions rather than solving it.
-3. Collect affected surfaces, representative file/symbol anchors, discovery searches, confirmed bug cause, proposed
-   approach, consumer and completion demonstration, validation cases, source complexity, and unresolved questions.
-   Include any child scopes, dependencies, and proposed merges. Resolve open questions before drafting.
+3. Collect task-relevant findings: affected surfaces, representative file/symbol anchors, discovery searches, confirmed
+   bug cause, proposed approach, consumer and completion demonstration, validation cases, source complexity, and
+   unresolved questions. Include child scopes, dependencies, and proposed merges only when applicable. These guide
+   investigation, not mandatory issue-body content. Resolve material open questions before drafting.
 4. Search open and closed issues using the symptom, symbols, and requested capability. Read candidate matches; repeat
    for every proposed child. Show duplicates with hyperlinks and ask whether to reuse, stop, or draft distinct work.
 5. Keep the complete plan separate from issue bodies: titles, labels, ratings and rationale, native relationships,
@@ -67,8 +75,9 @@ themselves. Keep labels in metadata, including exactly one `complexity: low`, `c
 A spike produces findings without changing repository code or documentation. Use questions and decision criteria,
 not implementation tests; the repository policy determines how its category labels combine.
 
-Start the body with a short what-and-why paragraph, never a Summary heading. Use the title's heading set unless an
-explicit tracking role or repository-specific template applies:
+Start the body with a short what-and-why paragraph, never a Summary heading. Use the title's heading set below as a
+default. Combine or omit sections that add no distinct necessary information, while preserving required tracking-role
+content and repository-specific templates.
 
 | Type | Headings, in order |
 |---|---|
@@ -84,12 +93,14 @@ Add Alternatives considered, Out of scope, or Risks only for actionable content.
 with "Tracking only — not an implementation assignment." Keep implementation and tests in its leaves, and express
 child ordering through native dependencies rather than a body list.
 
-State each requirement once. Prefer comparison tables, checklists, and scenario/expected-result test matrices.
+State each requirement once. Use comparison tables, checklists, and scenario/expected-result matrices when they make
+the content clearer than concise prose.
 Reference authoritative repository guidance instead of repeating it. Use stable symbols and discovery recipes for
 broad changes, not frozen inventories. Keep a small diagnostic snippet for a narrow bug or a necessary fixture.
 Replace copied source with verified immutable source links; do not paste full proposed test implementations.
 
-Name affected existing tests, changed-behavior cases, exact meaningful oracles, and applicable validation commands.
+Specify validation sufficient for the changed behavior and its risks, using relevant existing tests, cases, exact
+meaningful oracles, and commands as applicable.
 New behavior checks must fail before the fix; preservation checks must pass before and after. Reference shared test
 setup, but retain any unique constraints absent from the linked source. Never present proposed helpers as existing APIs.
 
@@ -99,6 +110,9 @@ For nontrivial changes that add or materially reshape a class or interface, incl
 contract, state, inheritance, ownership, or collaboration is clearer visually than in prose. Skip simple data holders,
 trivial wrappers, and implementation-only changes that leave the structure unchanged; judge size by meaningful
 structure, not line count. Keep one diagram unless Current and Proposed differ in shape.
+
+Include a diagram only when it makes material information clearer than concise prose. Use the table below to choose
+the diagram type, not to decide whether a diagram is required.
 
 | Change | Diagram |
 |---|---|
@@ -171,8 +185,9 @@ Snapshot the live body and metadata, and read relevant comments and linked decis
 requirements, oracles, unresolved choices, normative scope, approval markers, and diagram meaning.
 Do not silently choose between conflicting policies or claim current source implements a requested feature.
 
-For requested compression, consolidate repetition and replace source/test dumps with verified references and complete
-behavior matrices. Keep a disposition of removed sections for the reviewer; do not impose a word cap that drops content.
+For requested compression, consolidate repetition and replace source/test dumps with verified references or concise
+behavior descriptions, retaining meaningful cases, constraints, and oracles. Use a matrix only when clearer than prose.
+Keep a disposition of removed sections for the reviewer; do not impose a word cap that drops content.
 Formatting-only rewrites preserve examples and diagrams unless their modification is approved.
 
 Give an independent judge the original, candidate, decisions, and dispositions. Revise until no substantive loss
