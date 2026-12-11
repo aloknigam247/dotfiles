@@ -39,8 +39,9 @@ conventions already defined in repository guides. If policy is missing or contra
    investigation, not mandatory issue-body content. Resolve material open questions before drafting.
 4. Search open and closed issues using the symptom, symbols, and requested capability. Read candidate matches; repeat
    for every proposed child. Show duplicates with hyperlinks and ask whether to reuse, stop, or draft distinct work.
-5. Keep the complete plan separate from issue bodies: titles, labels, ratings and rationale, native relationships,
-   reused issues, and recorded merge approvals.
+5. Keep coordination metadata outside issue bodies: titles, labels, ratings and rationale, native relationships,
+   reused issues, and recorded merge approvals. Use draft metadata and session working state; do not generate a
+   separate triage plan file that duplicates them.
 
 ## Source complexity and decomposition
 
@@ -131,7 +132,8 @@ Keep labels short, with no `#` or `{}` inside them. Flowchart label lines are at
 ## Review and acceptance
 
 Write separate GUID-named drafts in the checkout's ignored `tmp` directory. Keep titles separate from publishable
-bodies. Have a fresh independent general-purpose reviewer check the drafts against the request and investigation.
+bodies. Have a fresh independent general-purpose reviewer check the drafts and coordination metadata against the
+request and investigation.
 If that reviewer is unavailable, report it and ask before substituting a review method.
 
 Reject unsupported claims, missing requirements or edge cases, weak or infeasible tests, false dependencies,
@@ -151,10 +153,10 @@ Complexity: <low|medium|high>
 Compose previews directly from their body files; do not summarize the body or replace it with a link. The metadata
 is preview-only and must not be included in the GitHub body.
 
-Resolve findings, open the full plan and every issue preview in mdview, and present clickable issue links. Use
-`ask_user` for explicit acceptance before publication. Regenerate and reopen edited previews; scope changes require
-renewed review and acceptance. If mdview is unavailable, report the blocker and obtain approval before using a
-chat-only preview.
+Resolve findings and open only the issue previews in mdview. Present approval-relevant metadata and decisions not shown
+in the previews in a concise chat summary, with clickable issue links. Use `ask_user` for explicit acceptance before
+publication. Regenerate and reopen edited previews; scope changes require renewed review and acceptance. If mdview is
+unavailable, report the blocker and obtain approval before using a chat-only preview.
 
 ## Relations and publication
 
@@ -176,7 +178,7 @@ or metadata footers. Retain inline issue references only when needed to express 
 Do not remove a parent/dependency declaration from an existing body until its native link is confirmed.
 
 For existing issues, change only accepted fields. Add/remove specific metadata labels rather than replacing all labels.
-Verify the final body, title, state, accepted labels, and native links against the accepted plan.
+Verify the final body, title, state, accepted labels, and native links against the accepted draft and metadata.
 Report partial failures explicitly. Clean up only this task's temporary drafts after publication or rejection.
 
 ## Existing-issue rewrites

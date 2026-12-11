@@ -41,6 +41,21 @@ before any code is written, and the user accepts the fix before any PR is raised
 - **Verify, don't assume.** Run the real test/build commands and paste real output. A claim is not
   proof.
 
+## Commit identity
+
+Resolve any repository/user-required commit identity before committing. When the task requires an App/bot identity,
+use its verified Git identity for both author and committer of new commits, unless different attribution is explicitly
+required. Otherwise retain the configured identity. If a required identity is missing or unclear, resolve it with the
+coordinator (or user when no coordinator exists); never silently fall back to the user's identity.
+
+Apply task-specific overrides per command or process, not through global or shared Git configuration. Before every
+commit, including review fixes, check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` with the same overrides
+used for the commit. Verify the resulting metadata with `git show -s --format=fuller HEAD`; resolve mismatches before
+pushing. Do not amend or rewrite existing commits without explicit user approval.
+
+Git attribution is separate from authentication for push/PR operations. Matching bot metadata does not establish that
+App authentication is ready.
+
 ## Mandatory code review
 
 Review gates in this skill apply only if the target repository's instructions require a code review; those
@@ -415,7 +430,7 @@ non-invasive repro from step 2 is the only pre-acceptance artifact.
    run it and inspect the result — a green test run alone is not proof. When working in a worktree,
    confirm you are validating **that** worktree's binary/artifacts, not a stale one from the main
    checkout.
-6. Commit in conventional-commit style, referencing the issue:
+6. Follow [Commit identity](#commit-identity), then commit in conventional-commit style, referencing the issue:
    ```
    fix: <description>
 
