@@ -1,12 +1,12 @@
 ---
 name: fix-issue
-description: Use when the user wants to work on / fix / implement a GitHub issue — either a specific one by number or URL, or "pick an issue and fix it" with no issue named, in which case it selects one from the repo's open issues regardless of assignee. Pulls the issue (and its first open sub-issue, if any), reproduces the bug first when it is a bug, produces an implementation plan for the user to accept, implements it after acceptance, verifies the fix and hands the user steps to confirm it themselves, opens a PR linked to the issue, fixes PR build/CI failures, addresses and resolves every PR review comment, hands the PR back to the user to review and close, then after the merge syncs and rebuilds the default branch and cleans up the branch/worktree. Trigger phrases include "fix issue", "fix #123", "work on issue", "implement this issue", "pick up an issue", "start on #123", "address the PR comments".
+description: Use when the user wants to work on / fix / implement a GitHub issue — either a specific one by number or URL, or "pick an issue and fix it" with no issue named, in which case it selects one from the repo's open issues regardless of assignee. Pulls the issue (and its first open sub-issue, if any), reproduces the bug first when it is a bug, produces an implementation plan for the user to accept, implements it after acceptance, verifies the fix and hands the user steps to confirm it themselves, opens a PR linked to the issue, enables auto-merge behind GitHub approval gates, fixes PR build/CI failures, addresses and resolves every PR review comment, monitors the merge on a schedule, then syncs and rebuilds the default branch and cleans up the branch/worktree. Trigger phrases include "fix issue", "fix #123", "work on issue", "implement this issue", "pick up an issue", "start on #123", "address the PR comments".
 ---
 
 # Fix Issue
 
-Take an existing GitHub issue from "assigned" to "PR ready for review", the user accepts the plan
-before any code is written, and the user accepts the fix before any PR is raised.
+Take an existing GitHub issue through a reviewed PR and verified merge. The user accepts the plan
+before any code is written, accepts the fix before the PR is raised, and approves the PR on GitHub.
 
 ## Principles
 
@@ -509,7 +509,14 @@ cleanup.
    - **Testing** — the commands run and their results.
    - A closing link: `Closes #<work-issue-number>`. If a sub-issue was worked, also add
      `Part of #<parent-issue-number>` — never use a PR closing keyword for an ancestor.
-4. Report the PR URL.
+4. Report the PR link and register the [merge monitor](#merge-monitor) immediately. Complete steps 8–9 before
+   enabling auto-merge in step 10; `--auto` can merge immediately once GitHub's requirements pass.
+   If the PR has already merged, go to step 11.
+
+Before making CI or review fixes, disable auto-merge with
+`gh pr merge <pr> --repo "<owner/repo>" --disable-auto` and confirm `autoMergeRequest` is absent on an open PR.
+If it already merged, go to step 11 instead of pushing. After pushing fixes, complete steps 8–9 and the
+[mandatory code review](#mandatory-code-review) for the new PR head before repeating step 10.
 
 ### 8. Fix the PR build
 
@@ -583,18 +590,58 @@ reviewers, GitHub Copilot code review, and any bot.
 
 Repeat this step for each new round of review feedback until no open threads remain.
 
-### 10. Hand off for review
+### 10. Hand off and monitor the merge
 
-Once checks are green and [mandatory code review](#mandatory-code-review) is current:
+Once steps 8–9 are complete and [mandatory code review](#mandatory-code-review) is current:
 
-1. Post a short summary: work issue, PR URL, what changed, test/CI evidence, review comments
+1. Enable squash auto-merge for the accepted PR head. First verify that the repository allows auto-merge and the
+   target branch enforces human approval, required checks, and conversation resolution. If a gate is missing,
+   keep auto-merge disabled and report the blocker;
+   do not change repository rules, use `--admin`, or use a personal-account bypass. A PR author cannot approve
+   their own PR. Keep auto-merge disabled while known CI or review blockers remain.
+   ```ps1
+   gh pr merge <pr> --repo "<owner/repo>" --auto --squash --match-head-commit "<accepted-head-sha>"
+   gh pr view <pr> --repo "<owner/repo>" --json autoMergeRequest,headRefOid,mergedAt,state,url
+   ```
+   Confirm the command succeeded and `autoMergeRequest` is present or `state` is `MERGED`; otherwise report the
+   failure without falling back to a direct merge. If merged, stop the monitor and continue step 11.
+   Never delete the branch here; step 12 owns cleanup.
+2. Post a short summary: work issue, linked PR title, auto-merge state, what changed, test/CI evidence, review comments
    addressed (and any deliberately left unresolved), and any sub-tasks still open on the parent issue.
-2. `ask_user`: ask the user to **review the PR and close/merge it** — offer to (a) wait while they
-   review, (b) merge on their say-so (`gh pr merge`), or (c) leave it open. **Never merge without an
-   explicit instruction.**
-3. If the user asks you to merge, confirm [mandatory code review](#mandatory-code-review) is current before merging.
-4. If the user leaves the PR open and later comes back with more feedback, go back to **step 9** —
-   the "all comments closed" bar applies to every round.
+3. Direct the user to review and approve **on GitHub**. Do not add a session approval gate for merging;
+   GitHub auto-merge waits for the repository's requirements.
+4. Keep the merge monitor active while approval is pending. New feedback returns to step 9.
+
+#### Merge monitor
+
+Use `manage_schedule` to register a recurring prompt with `action: "create"` and `interval: "10m"` in the issue's
+session. First list schedules and reuse one for the same repository and PR instead of duplicating it. Retain its
+returned ID. On resume, list again and recreate it only if missing and monitoring has not been cancelled.
+If scheduling is unavailable or fails, report that monitoring is not active; do not claim a watcher exists.
+
+Include the repository, PR URL, work issue, main checkout, worktree, reviewed head, and these instructions in the prompt:
+
+- Read the PR once per tick; do not start another polling loop or rerun CI merely to obtain status:
+  ```ps1
+  gh pr view <pr> --repo "<owner/repo>" `
+    --json autoMergeRequest,headRefOid,mergedAt,reviewDecision,state,statusCheckRollup
+  ```
+- On `MERGED`, stop this schedule by ID before continuing step 11 exactly once.
+- On `CLOSED` without a merge, or if the user cancels monitoring, stop this schedule and report; do not run post-merge
+  steps or remove the worktree.
+- While `OPEN`, fetch the feedback sources in step 9, including all pages of comments and review threads.
+  Compare with the last handled feedback: new or edited comments and newly unresolved threads return to step 9,
+  even if `reviewDecision` is unchanged. Do not reprocess feedback already handled or explicitly deferred.
+  New check failures return to step 8, pausing auto-merge before fixes as required in step 7.
+  Compare check runs and results with those already handled; do not repeatedly process an acknowledged failure.
+  Report only changed status or actionable blockers. Auto-merge remains off until step 10.
+  If the head changes outside this session or previously enabled auto-merge
+  is disabled outside the fix cycle, disable it if still armed and resolve the change with the user;
+  do not silently re-enable it. Never bypass review rules.
+- A failed status read is unknown state, not a merge. Report the error and retry on the next scheduled tick.
+
+The prompt must identify its own schedule ID before stopping. Confirm `MERGED` from GitHub, not from a deleted
+branch, an approval, or an empty check list. Do not create a schedule for an already merged or closed PR.
 
 ### 11. After the merge: sync, rebuild, re-verify
 
