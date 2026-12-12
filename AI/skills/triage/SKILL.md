@@ -94,8 +94,16 @@ Add Alternatives considered, Out of scope, or Risks only for actionable content.
 with "Tracking only — not an implementation assignment." Keep implementation and tests in its leaves, and express
 child ordering through native dependencies rather than a body list.
 
-State each requirement once. Use comparison tables, checklists, and scenario/expected-result matrices when they make
-the content clearer than concise prose.
+### Readability
+
+Make the outcome, main flow, boundaries, and proof of completion easy to identify on a first pass.
+
+- **Bullets:** use short, labelled bullets or checklists for independent requirements, with one point per item.
+- **Prose:** keep connected explanations in short paragraphs. Split dense, multi-topic blocks rather than merely
+  adding headings.
+- **Tables:** use compact tables for stages, comparisons, or scenario/expected-result pairs when easier to scan.
+
+State each requirement once; acceptance checks should add concrete cases and observable results, not repeat design prose.
 Reference authoritative repository guidance instead of repeating it. Use stable symbols and discovery recipes for
 broad changes, not frozen inventories. Keep a small diagnostic snippet for a narrow bug or a necessary fixture.
 Replace copied source with verified immutable source links; do not paste full proposed test implementations.
@@ -133,7 +141,8 @@ Keep labels short, with no `#` or `{}` inside them. Flowchart label lines are at
 
 Write separate GUID-named drafts in the checkout's ignored `tmp` directory. Keep titles separate from publishable
 bodies. Have a fresh independent general-purpose reviewer check the drafts and coordination metadata against the
-request and investigation.
+request and investigation, including [readability](#readability), not just functional completeness. Resolve writing
+and structure concerns before opening the preview.
 If that reviewer is unavailable, report it and ask before substituting a review method.
 
 Reject unsupported claims, missing requirements or edge cases, weak or infeasible tests, false dependencies,
