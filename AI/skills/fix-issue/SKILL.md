@@ -538,9 +538,10 @@ the recorded head; otherwise discard it and restart step 8. Then list the workfl
 gh run list --repo "<owner/repo>" --commit <recorded-head> --json databaseId,name,status,conclusion,url
 ```
 
-Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If any run is queued or in progress,
-restart step 8 after 30 seconds. Handle failures and no-checks output below. For other watcher errors, stop and report
-unknown CI.
+Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If a run is `waiting` or concludes
+`action_required`, stop and ask the user. Rerun a `cancelled` run once; handle any other conclusion as a failure below.
+If any other run is not `completed`, restart step 8 after 30 seconds; after ~10 minutes, stop and ask the user.
+Handle no-checks output below. For other watcher errors, stop and report unknown CI.
 
 For a failed check or run, read the failing steps' log with
 `gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL).
