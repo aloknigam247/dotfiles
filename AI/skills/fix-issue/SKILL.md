@@ -548,14 +548,12 @@ List the head's workflow runs with:
 
 ```ps1
 gh run list --repo "<owner/repo>" --commit <recorded-head> --limit 200 `
-  --json attempt,conclusion,databaseId,name,status,url
+  --json conclusion,databaseId,name,status,url
 ```
 
-Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If a run is `waiting` or concludes
-`action_required`, stop and ask the user. If a `cancelled` run has `attempt` 1, rerun it with
-`gh run rerun <run-id> --repo "<owner/repo>"`, then restart step 8; treat a cancelled run with a higher `attempt`,
-or any other conclusion, as a failure below. If any other run is not `completed`, restart step 8 after 30 seconds;
-after ~10 minutes, stop and ask the user.
+Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If a run is `waiting`, or concludes
+`action_required` or `cancelled`, stop and ask the user. Treat any other conclusion as a failure below. If any other
+run is not `completed`, restart step 8 after 30 seconds; after ~10 minutes, stop and ask the user.
 
 For a failed check or run, read the failing steps' log with
 `gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL). For a check without a
