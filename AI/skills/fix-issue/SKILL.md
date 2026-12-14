@@ -521,21 +521,23 @@ If it already merged, go to step 11 instead of pushing. After pushing fixes, com
 ### 8. Fix the PR build
 
 Each time this step starts (after PR creation or any push), record the current remote head with
-`gh pr view <pr> --repo "<owner/repo>" --json headRefOid`. Stop any superseded watcher, then start this watch in the
-shell tool's attached background mode, using its completion notification rather than polling the shell:
+`gh pr view <pr> --repo "<owner/repo>" --json headRefOid`. Stop any superseded watcher, then start this 30-minute
+bounded watch in the shell tool's attached background mode, using its completion notification rather than polling
+the shell:
 
 ```ps1
-gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30
+$job = Start-Job { gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30 2>&1; "exit=$LASTEXITCODE" }
+if (Wait-Job $job -Timeout 1800) { Receive-Job $job } else { Stop-Job $job; "exit=timeout" }
 ```
 
 While it runs, handle review feedback in **step 9**. The watcher monitors checks only; the
-[merge monitor](#merge-monitor) tracks merge state. On each merge-monitor tick, check the watcher; if this head has been
-watched for ~30 minutes in total, stop the watcher, list the head's runs as below, and ask the user. Each other limit in
-this step starts when its condition is first seen for the recorded head and continues across restarts; a new head or a
-rerun resets it.
+[merge monitor](#merge-monitor) tracks merge state. Each other limit in this step starts when its condition is first
+seen for the recorded head and continues across restarts; a new head or a rerun resets it.
 
-On notification, read the full output and exit status. Only use the result if the current remote head still matches
-the recorded head; otherwise discard it and restart step 8. Then list the workflow runs for that head:
+On notification, read the full output. Only use the result if the current remote head still matches the recorded
+head; otherwise discard it and restart step 8. On `exit=timeout`, list the head's runs as below and ask the user.
+A nonzero exit that reports failed checks is a failure below, even if every run passes; one that reports no checks is
+handled below; any other nonzero exit is unknown CI, so stop and report it. Then list the workflow runs for that head:
 
 ```ps1
 gh run list --repo "<owner/repo>" --commit <recorded-head> --limit 200 `
@@ -546,10 +548,11 @@ Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`
 `action_required`, stop and ask the user. Rerun a `cancelled` run once with
 `gh run rerun <run-id> --repo "<owner/repo>"`, then restart step 8; treat a second cancellation, or any other
 conclusion, as a failure below. If any other run is not `completed`, restart step 8 after 30 seconds; after
-~10 minutes, stop and ask the user. Handle no-checks output below. For other watcher errors, stop and report unknown CI.
+~10 minutes, stop and ask the user.
 
 For a failed check or run, read the failing steps' log with
-`gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL).
+`gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL). For a check without a
+run ID, read its details URL.
 
 For each failure:
 
