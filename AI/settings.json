@@ -89,6 +89,9 @@
   "pinnedPrompts": true,
   "remoteSessions": true,
   "renderMarkdown": true,
+  "sessionManagementTools": {
+    "enabled": true
+  },
   "showReasoning": true,
   "sidebar": {
     "enabled": true,
@@ -146,7 +149,7 @@
   "ahpEnvironment": {
     "computeId": "6a5be773-cf74-4826-9ae3-114fa007f4be",
     "acceptRemoteConnections": true,
-    "allowCreatingNewSessions": false,
+    "allowCreatingNewSessions": true,
     "outgoingConnections": [
       {
         "hostUrl": "mc://08d18504-09b4-41b8-aadf-7508e522eadd",
@@ -159,7 +162,8 @@
         "name": "Copilot CLI on ALOKNIGAM · 03c1"
       }
     ],
-    "publishNewSessionsByDefault": false,
+    "publishNewSessionsByDefault": true,
     "requireConnectionBinding": true
-  }
+  },
+  "sessionDirectoryTool": true
 }
