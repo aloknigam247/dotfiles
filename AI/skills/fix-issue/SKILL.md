@@ -520,9 +520,9 @@ If it already merged, go to step 11 instead of pushing. After pushing fixes, com
 
 ### 8. Fix the PR build
 
-Immediately after PR creation, record its number and current remote `headRefOid`. Stop any superseded watcher, then
-start this watch in the shell tool's attached background mode, using its completion notification rather than
-polling the shell:
+Each time this step starts (after PR creation or any push), record the current remote head with
+`gh pr view <pr> --repo "<owner/repo>" --json headRefOid`. Stop any superseded watcher, then start this watch in the
+shell tool's attached background mode, using its completion notification rather than polling the shell:
 
 ```ps1
 gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30
@@ -532,18 +532,24 @@ While it runs, handle review feedback in **step 9**. The watcher monitors checks
 [merge monitor](#merge-monitor) tracks merge state.
 
 On notification, read the full output and exit status. Only use the result if the current remote head still matches
-the recorded head; otherwise discard it and restart step 8.
-Also verify workflow runs for that head have finished successfully; pending runs keep this gate closed. Handle failures
-and no-checks output below. For other watcher errors, stop and report unknown CI.
+the recorded head; otherwise discard it and restart step 8. Then list the workflow runs for that head:
 
-For a failed check, read the failing steps' log with `gh run view <run-id> --log-failed` (the run ID is in the
-check's URL).
+```ps1
+gh run list --repo "<owner/repo>" --commit <recorded-head> --json databaseId,name,status,conclusion,url
+```
+
+Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If any run is queued or in progress,
+restart step 8 after 30 seconds. Handle failures and no-checks output below. For other watcher errors, stop and report
+unknown CI.
+
+For a failed check or run, read the failing steps' log with
+`gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL).
 
 For each failure:
 
 1. Read the actual log — never guess from the job name.
 2. Fix it locally, reproducing the failure locally first where possible.
-3. Commit (`fix: <what>` / `ci: <what>`) and push; re-run the watch to confirm.
+3. Commit (`fix: <what>` / `ci: <what>`), push, then restart step 8 to confirm.
 4. Repeat until green.
 
 If a failure is **pre-existing or unrelated** (fails on the base branch too), prove it — e.g. check
@@ -553,9 +559,9 @@ and do not silently absorb it into this PR.
 Re-run a flaky-looking failure once before treating it as real, and say so if a rerun was needed.
 
 If **no checks are ever reported** (`gh pr checks` reports no checks), an empty list is not a failed run.
-If the repository documents no CI on PRs, continue to step 9. Otherwise, after ~2 minutes of no checks, stop polling
-and confirm with the user whether CI is expected; if not, continue to step 9. Whenever CI is skipped, note explicitly
-that the PR has no CI coverage and local test results are the only evidence.
+If the repository documents no CI on PRs, continue to step 9. Otherwise, restart step 8 every 30 seconds; after
+~2 minutes with no checks, stop and confirm with the user whether CI is expected; if not, continue to step 9.
+Whenever CI is skipped, note explicitly that the PR has no CI coverage and local test results are the only evidence.
 
 ### 9. Resolve every review comment
 
