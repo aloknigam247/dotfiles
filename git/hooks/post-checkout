@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+function git(cwd, args, env) {
+    return execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        env,
+        maxBuffer: Infinity,
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+    });
+}
+
+function copyLink(source, target, env) {
+    let type;
+    if (process.platform === "win32") {
+        type = execFileSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command",
+            "$ErrorActionPreference = 'Stop'; $item = Get-Item -LiteralPath $env:GIT_EXCLUDE_LINK -Force; " +
+            "if ($item.LinkType -eq 'Junction') { 'junction' } " +
+            "elseif ($item.PSIsContainer) { 'dir' } else { 'file' }"], {
+            encoding: "utf8",
+            env: { ...env, GIT_EXCLUDE_LINK: source },
+            stdio: ["ignore", "pipe", "pipe"],
+            windowsHide: true,
+        }).trim();
+    }
+    fs.symlinkSync(fs.readlinkSync(source), target, type);
+}
+
+function reportFailure(original, error) {
+    const permission = process.platform === "win32" && error.code === "EPERM"
+        ? "; symbolic links may require an elevated terminal" : "";
+    console.error(`post-checkout: unable to copy ${original}: ${error.message}${permission}`);
+    process.exitCode = 1;
+}
+
+function collectLinks(root, relative, links, visited, unavailable) {
+    if (visited.has(relative)) {
+        return;
+    }
+    visited.add(relative);
+    const original = path.join(root, relative);
+    try {
+        const entry = fs.lstatSync(original);
+        if (entry.isSymbolicLink()) {
+            links.add(relative);
+        } else if (entry.isDirectory() && !fs.existsSync(path.join(original, ".git"))) {
+            for (const child of fs.readdirSync(original)) {
+                collectLinks(root, path.join(relative, child), links, visited, unavailable);
+            }
+        }
+    } catch (error) {
+        unavailable.add(relative);
+        reportFailure(original, error);
+    }
+}
+
+function hasAncestor(file, entries) {
+    for (let parent = path.dirname(file); parent !== "."; parent = path.dirname(parent)) {
+        if (entries.has(parent)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function prepareParents(root, relative) {
+    let directory = root;
+    for (const part of path.dirname(relative).split(path.sep)) {
+        if (part === ".") {
+            continue;
+        }
+        directory = path.join(directory, part);
+        const existing = fs.lstatSync(directory, { throwIfNoEntry: false });
+        if (existing && (!existing.isDirectory() || existing.isSymbolicLink())) {
+            console.warn(`post-checkout: leaving existing path untouched: ${directory}`);
+            return false;
+        }
+        if (!existing) {
+            fs.mkdirSync(directory);
+        }
+    }
+    return true;
+}
+
+function main() {
+    if (process.argv[4] !== "1" || !/^0+$/.test(process.argv[2])) {
+        return;
+    }
+
+    const env = { ...process.env };
+    const localVariables = git(process.cwd(), ["rev-parse", "--local-env-vars"], env).trim().split(/\r?\n/);
+    for (const name of localVariables) {
+        delete env[name];
+    }
+
+    const target = git(process.cwd(), ["rev-parse", "--show-toplevel"], env).trim();
+    const primary = git(target, ["worktree", "list", "--porcelain", "-z"], env).split("\0\0", 1)[0];
+    if (primary.split("\0").includes("bare")) {
+        return;
+    }
+    const source = primary.split("\0", 1)[0].slice("worktree ".length);
+    if (path.relative(source, target) === "") {
+        return;
+    }
+
+    const exclude = git(source, ["rev-parse", "--path-format=absolute", "--git-path", "info/exclude"], env).trim();
+    if (!fs.existsSync(exclude)) {
+        return;
+    }
+    const links = new Set();
+    const unavailable = new Set();
+    const listing = ["ls-files", "-z", "--others", "--ignored", "--exclude-from", exclude];
+    const files = new Set(git(source, listing, env).split("\0").filter(Boolean).map(file => path.normalize(file)));
+    if (process.platform === "win32") {
+        // Git for Windows can hide junctions inside collapsed excluded directories.
+        const visited = new Set();
+        const directories = git(source, [...listing, "--directory"], env).split("\0").filter(file => file.endsWith("/"));
+        for (const directory of directories) {
+            collectLinks(source, path.normalize(directory.slice(0, -1)), links, visited, unavailable);
+        }
+        for (const link of links) {
+            files.add(link);
+        }
+    }
+    if (files.size === 0) {
+        return;
+    }
+
+    const cached = new Set(git(target, ["ls-files", "-z", "--cached"], env).split("\0").filter(Boolean)
+        .map(file => path.normalize(file)));
+    const tracked = new Set(cached);
+    for (const file of cached) {
+        for (let parent = path.dirname(file); parent !== "."; parent = path.dirname(parent)) {
+            tracked.add(parent);
+        }
+    }
+
+    for (const file of files) {
+        const relative = path.normalize(file);
+        const destination = path.join(target, relative);
+        if (tracked.has(relative) || unavailable.has(relative) || hasAncestor(relative, cached)
+            || hasAncestor(relative, links) || hasAncestor(relative, unavailable)) {
+            continue;
+        }
+        const original = path.join(source, relative);
+        try {
+            const entry = fs.lstatSync(original);
+            if (!entry.isFile() && !entry.isSymbolicLink()) {
+                console.warn(`post-checkout: not copying a directory or special file: ${original}`);
+                continue;
+            }
+            if (!prepareParents(target, relative)) {
+                continue;
+            }
+            if (fs.lstatSync(destination, { throwIfNoEntry: false })) {
+                continue;
+            }
+            if (entry.isSymbolicLink()) {
+                copyLink(original, destination, env);
+            } else {
+                fs.copyFileSync(original, destination, fs.constants.COPYFILE_EXCL);
+            }
+        } catch (error) {
+            reportFailure(original, error);
+        }
+    }
+}
+
+try {
+    main();
+} catch (error) {
+    console.error(`post-checkout: unable to copy locally excluded files: ${error.message}`);
+    process.exitCode = 1;
+}
