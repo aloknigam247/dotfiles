@@ -531,9 +531,7 @@ if (Wait-Job $job -Timeout 1800) { Receive-Job $job } else { Stop-Job $job; Rece
 ```
 
 While it runs, handle review feedback in **step 9**. The watcher monitors checks only; the
-[merge monitor](#merge-monitor) tracks merge state. Each timed wait below (incomplete runs, no checks) starts when
-its condition is first seen for the recorded head; note that time and keep it across restarts. A new head, or a
-rerun you start, resets both waits.
+[merge monitor](#merge-monitor) tracks merge state.
 
 On notification, read the full output. Only use the result if the current remote head still matches the recorded
 head; otherwise discard it and restart step 8. Then act on the final `exit=` line:
@@ -553,7 +551,8 @@ gh run list --repo "<owner/repo>" --commit <recorded-head> --limit 200 `
 
 Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If a run is `waiting`, or concludes
 `action_required` or `cancelled`, stop and ask the user. Treat any other conclusion as a failure below. If any other
-run is not `completed`, restart step 8 after 30 seconds; after ~10 minutes, stop and ask the user.
+run is not `completed`, rerun the list every 30 seconds and apply these rules again; after ~10 minutes, stop and ask
+the user.
 
 For a failed check or run, read the failing steps' log with
 `gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL). For a check without a
@@ -573,8 +572,9 @@ and do not silently absorb it into this PR.
 Re-run a flaky-looking failure once before treating it as real, and say so if a rerun was needed.
 
 If **no checks are ever reported** (`gh pr checks` reports no checks), an empty list is not a failed run.
-If the repository documents no CI on PRs, continue to step 9. Otherwise, restart step 8 every 30 seconds; after
-~2 minutes with no checks, stop and confirm with the user whether CI is expected; if not, continue to step 9.
+If the repository documents no CI on PRs, continue to step 9. Otherwise, rerun `gh pr checks <pr> --repo "<owner/repo>"`
+every 30 seconds and restart step 8 once checks appear; after ~2 minutes with no checks, stop and confirm with the
+user whether CI is expected; if not, continue to step 9.
 Whenever CI is skipped, note explicitly that the PR has no CI coverage and local test results are the only evidence.
 
 ### 9. Resolve every review comment
