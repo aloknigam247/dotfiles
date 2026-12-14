@@ -529,19 +529,23 @@ gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30
 ```
 
 While it runs, handle review feedback in **step 9**. The watcher monitors checks only; the
-[merge monitor](#merge-monitor) tracks merge state.
+[merge monitor](#merge-monitor) tracks merge state. Time limits in this step start at the first watch for the recorded
+head and continue across restarts; a new head resets them. If the watcher is still running after ~30 minutes, stop it,
+list the head's runs as below, and ask the user.
 
 On notification, read the full output and exit status. Only use the result if the current remote head still matches
 the recorded head; otherwise discard it and restart step 8. Then list the workflow runs for that head:
 
 ```ps1
-gh run list --repo "<owner/repo>" --commit <recorded-head> --json databaseId,name,status,conclusion,url
+gh run list --repo "<owner/repo>" --commit <recorded-head> --limit 200 `
+  --json databaseId,name,status,conclusion,url
 ```
 
 Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If a run is `waiting` or concludes
-`action_required`, stop and ask the user. Rerun a `cancelled` run once; handle any other conclusion as a failure below.
-If any other run is not `completed`, restart step 8 after 30 seconds; after ~10 minutes, stop and ask the user.
-Handle no-checks output below. For other watcher errors, stop and report unknown CI.
+`action_required`, stop and ask the user. Rerun a `cancelled` run once with
+`gh run rerun <run-id> --repo "<owner/repo>"`, then restart step 8; treat a second cancellation, or any other
+conclusion, as a failure below. If any other run is not `completed`, restart step 8 after 30 seconds; after
+~10 minutes, stop and ask the user. Handle no-checks output below. For other watcher errors, stop and report unknown CI.
 
 For a failed check or run, read the failing steps' log with
 `gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL).
