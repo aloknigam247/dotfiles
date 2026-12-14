@@ -529,9 +529,10 @@ gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30
 ```
 
 While it runs, handle review feedback in **step 9**. The watcher monitors checks only; the
-[merge monitor](#merge-monitor) tracks merge state. Time limits in this step start at the first watch for the recorded
-head and continue across restarts; a new head resets them. If the watcher is still running after ~30 minutes, stop it,
-list the head's runs as below, and ask the user.
+[merge monitor](#merge-monitor) tracks merge state. On each merge-monitor tick, check the watcher; if this head has been
+watched for ~30 minutes in total, stop the watcher, list the head's runs as below, and ask the user. Each other limit in
+this step starts when its condition is first seen for the recorded head and continues across restarts; a new head or a
+rerun resets it.
 
 On notification, read the full output and exit status. Only use the result if the current remote head still matches
 the recorded head; otherwise discard it and restart step 8. Then list the workflow runs for that head:
