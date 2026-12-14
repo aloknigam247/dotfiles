@@ -527,28 +527,35 @@ the shell:
 
 ```ps1
 $job = Start-Job { gh pr checks <pr> --repo "<owner/repo>" --watch --interval 30 2>&1; "exit=$LASTEXITCODE" }
-if (Wait-Job $job -Timeout 1800) { Receive-Job $job } else { Stop-Job $job; "exit=timeout" }
+if (Wait-Job $job -Timeout 1800) { Receive-Job $job } else { Stop-Job $job; Receive-Job $job; "exit=timeout" }
 ```
 
 While it runs, handle review feedback in **step 9**. The watcher monitors checks only; the
-[merge monitor](#merge-monitor) tracks merge state. Each other limit in this step starts when its condition is first
-seen for the recorded head and continues across restarts; a new head or a rerun resets it.
+[merge monitor](#merge-monitor) tracks merge state. Each timed wait below (incomplete runs, no checks) starts when
+its condition is first seen for the recorded head; note that time and keep it across restarts. A new head, or a
+rerun you start, resets both waits.
 
 On notification, read the full output. Only use the result if the current remote head still matches the recorded
-head; otherwise discard it and restart step 8. On `exit=timeout`, list the head's runs as below and ask the user.
-A nonzero exit that reports failed checks is a failure below, even if every run passes; one that reports no checks is
-handled below; any other nonzero exit is unknown CI, so stop and report it. Then list the workflow runs for that head:
+head; otherwise discard it and restart step 8. Then act on the final `exit=` line:
+
+1. `exit=0`: check the head's runs as below.
+2. `exit=timeout`: stop, show the user the last check states and the head's runs (listed as below), and ask.
+3. Nonzero, with failed checks reported: handle them as failures below, even if every run passes.
+4. Nonzero, with no checks reported: handle it as described for no checks below.
+5. Any other nonzero exit: stop and report unknown CI.
+
+List the head's workflow runs with:
 
 ```ps1
 gh run list --repo "<owner/repo>" --commit <recorded-head> --limit 200 `
-  --json databaseId,name,status,conclusion,url
+  --json attempt,conclusion,databaseId,name,status,url
 ```
 
 Every run must be `completed` with conclusion `success`, `skipped`, or `neutral`. If a run is `waiting` or concludes
-`action_required`, stop and ask the user. Rerun a `cancelled` run once with
-`gh run rerun <run-id> --repo "<owner/repo>"`, then restart step 8; treat a second cancellation, or any other
-conclusion, as a failure below. If any other run is not `completed`, restart step 8 after 30 seconds; after
-~10 minutes, stop and ask the user.
+`action_required`, stop and ask the user. If a `cancelled` run has `attempt` 1, rerun it with
+`gh run rerun <run-id> --repo "<owner/repo>"`, then restart step 8; treat a cancelled run with a higher `attempt`,
+or any other conclusion, as a failure below. If any other run is not `completed`, restart step 8 after 30 seconds;
+after ~10 minutes, stop and ask the user.
 
 For a failed check or run, read the failing steps' log with
 `gh run view <run-id> --repo "<owner/repo>" --log-failed` (the run ID is in the check's URL). For a check without a
@@ -562,7 +569,7 @@ For each failure:
 4. Repeat until green.
 
 If a failure is **pre-existing or unrelated** (fails on the base branch too), prove it — e.g. check
-the base branch's latest run with `gh run list --branch <base> --limit 5` — report it to the user,
+the base branch's latest run with `gh run list --repo "<owner/repo>" --branch <base> --limit 5` — report it to the user,
 and do not silently absorb it into this PR.
 
 Re-run a flaky-looking failure once before treating it as real, and say so if a rerun was needed.
