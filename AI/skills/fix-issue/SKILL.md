@@ -218,11 +218,6 @@ and if you must, announce it to the user first per the hard gate above.
 Keep the failing test — reproducing before the change and passing after it is the first required
 test result.
 
-For non-bug issues (feature/refactor/docs/chore), skip the repro but still capture a **baseline**:
-note the current observable behavior and decide up front **how the finished feature will be
-validated** (a new test, a command whose output changes, a runnable artifact). Put that proof in the
-plan's test plan. A feature is not done without proof it works, exactly like a bug.
-
 ### 3. Research and draft the plan
 
 **First check whether the issue already carries the research.** Issues produced by the `triage` skill
@@ -446,9 +441,7 @@ user is asked to accept anything. **No proof, not done** — this holds for feat
 
 1. **Prove the fix.** For a **bug**, re-run the reproduction from step 2: the exact command/test that
    failed before the fix must now pass — paste both the "before" failure and the "after" pass so the
-   delta is visible. For a **feature/refactor**, run the validation you defined in step 2 (new test,
-   changed command output, or runnable artifact) and paste the evidence it now behaves as intended.
-   Either way there must be concrete proof the change works.
+   delta is visible.
 2. **If you hit a blocker validating the fix** — a runtime you can't install, an environment or gate
    you can't exercise, a nondeterministic result you can't pin — **stop and inform a human via
    `ask_user`** with exactly what blocked you and the options (e.g. supply the environment, accept

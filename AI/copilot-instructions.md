@@ -110,6 +110,9 @@ When working with Azure DevOps CLI (az boards, az repos), always include --proje
 
 * Questions and planning requests allow discussion and read-only investigation, not implementation.
 * Change files, install packages, or run actions that change state only when I explicitly request or approve that work.
+* Do not impose artificial limits on AI credits, execution time, or review iterations unless I explicitly specify them.
+  Continue resolving in-scope findings without asking for budget approval. Escalate only genuine blockers, conflicting
+  requirements, or lack of meaningful progress. Preserve mandatory human approval gates.
 
 ## Engineering priorities
 
