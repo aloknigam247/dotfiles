@@ -56,6 +56,11 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 }
 
+function readEvents(directory) {
+  return fs.readFileSync(path.join(directory, "events.jsonl"), "utf8")
+    .trim().split(/\r?\n/).map(JSON.parse);
+}
+
 function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporary = `${file}.${randomUUID()}.tmp`;
@@ -337,7 +342,8 @@ async function replayCase(ctx, scope, name, candidate, testCase) {
   const replay = await runScript(ctx, replayDir, "-Replay", fixture.root);
   const evidencePath = path.join(replayDir, "evidence.json");
   const evidence = readJson(evidencePath);
-  const loadedSources = sourceEvidence(scope, fixture, protectedFiles, replayDir, testCase.agent, evidence);
+  const loadedSources = sourceEvidence(scope, fixture, protectedFiles, replayDir, replay.sessionId,
+    testCase.agent, evidence);
   for (const source of scope.sources.filter((item) => candidate[item.id] !== item.content)) {
     const aliases = scope.sources.filter((item) => item.path === source.path).map((item) => item.id);
     requireValue(loadedSources.some((item) => aliases.includes(item.id)),
@@ -355,7 +361,7 @@ async function replayCase(ctx, scope, name, candidate, testCase) {
   writeJson(evidencePath, evidence);
   ctx.phase("Judge");
   const verdict = await runScript(ctx, judgeDir, "-Judge", fixture.root);
-  requireValue(verdict.sessionId && verdict.sessionId !== replay.sessionId, "Expected an independent judge");
+  requireValue(verdict.sessionId !== replay.sessionId, "Expected an independent judge");
   const state = await fileState(fixture.root, ctx.signal);
   const response = textResult(verdict.response);
   requireValue(Array.isArray(response.checks) && response.checks.length === testCase.criteria.length,
@@ -395,7 +401,6 @@ async function launch(ctx, scope, fixture, role, prompt, tools = SAFE_TOOLS, per
   };
   writeJson(file, job);
   const result = await runScript(ctx, fixture.directory, "-Job", file);
-  requireValue(result.exitCode === 0 && result.response?.trim(), `${role} returned no usable response`);
   return { ...result, evidence: fixture.directory };
 }
 
@@ -429,7 +434,11 @@ async function runScript(ctx, directory, action, argument) {
       }
       try {
         ctx.signal.throwIfAborted();
-        const result = JSON.parse(stdout.replace(/^\uFEFF/, ""));
+        if (action === "-Fixture") return resolve(JSON.parse(stdout.replace(/^\uFEFF/, "")));
+        const result = readJson(path.join(directory, "completed.json"));
+        requireValue(result.exitCode === 0 && result.response?.trim()
+          && typeof result.sessionId === "string" && /^[\w-]+$/.test(result.sessionId),
+        `${action} returned an incomplete result; evidence: ${directory}`);
         if (result.usage) ctx.log(`${action} finished; usage: ${JSON.stringify(result.usage)}`);
         resolve(result);
       } catch (error) {
@@ -460,10 +469,17 @@ function inspectedReview(events, completedCalls, runId, input, base) {
   throw new Error("Missing inspected code-review result");
 }
 
-function sourceEvidence(scope, fixture, files, directory, selectedAgent, evidence) {
+function replaySessionEvents(home, sessionId) {
+  const events = readEvents(path.join(home, "session-state", sessionId));
+  requireValue(events[0]?.type === "session.start" && events[0].data.sessionId === sessionId,
+    "Skill evidence belongs to a different replay session");
+  return events;
+}
+
+function sourceEvidence(scope, fixture, files, directory, sessionId, selectedAgent, evidence) {
+  let sessionEvents;
   const { context, input } = fixture;
-  const events = fs.readFileSync(path.join(directory, "events.jsonl"), "utf8")
-    .trim().split(/\r?\n/).map(JSON.parse);
+  const events = readEvents(directory);
   const catalog = readJson(path.join(directory, "instruction.json"));
   const completedCalls = new Map(events.filter((event) =>
     event.type === "tool.execution_complete" && event.data.success)
@@ -507,9 +523,14 @@ function sourceEvidence(scope, fixture, files, directory, selectedAgent, evidenc
       && samePath(entry.sourcePath, item.path)
       && (entry.type === "home" || path.dirname(item.path) === context
         || samePath(item.path, path.join(context, ".github", "copilot-instructions.md"))));
-    const skill = events.some((event) => event.type === "skill.invoked" && samePath(event.data.path, item.path));
     if (path.basename(item.path).toLowerCase() === "skill.md") {
-      return skill ? [{ ...item, mechanism: "skill-invoked" }] : [];
+      // CLI stdout can omit skill.invoked even when the replay session records it.
+      const invoked = (event) => event.type === "skill.invoked" && samePath(event.data.path, item.path);
+      if (!events.some(invoked)) {
+        sessionEvents ??= replaySessionEvents(fixture.home, sessionId);
+        if (!sessionEvents.some(invoked)) return [];
+      }
+      return [{ ...item, mechanism: "skill-invoked" }];
     }
     const read = events.some(({ type, data }) => {
       if (type !== "tool.execution_start" || data.toolName !== "view" || data.arguments.view_range
@@ -568,8 +589,7 @@ async function verifyCommands(ctx, scope, input, remap, commands, name, targets)
     ["powershell"], [
       `read(${script})`, `shell(${command})`, `shell(${path.basename(script)})`,
     ]);
-  const events = fs.readFileSync(path.join(result.evidence, "events.jsonl"), "utf8")
-    .trim().split(/\r?\n/).map(JSON.parse);
+  const events = readEvents(result.evidence);
   const requests = events.filter((event) => event.type === "tool.execution_start");
   requireValue(requests.length === 1 && requests[0].data.toolName === "powershell"
     && requests[0].data.arguments.command.trim() === command, "Verification did not execute only the approved command");
