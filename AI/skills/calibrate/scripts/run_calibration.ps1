@@ -319,7 +319,6 @@ if (!$Child) {
                 reviewDiff = $frozenCase.reviewDiff
             } (Join-Path $directory "evidence.json")
         }
-        $result | ConvertTo-Json -Depth 30 -Compress
     } finally {
         if (!$finished) {
             New-Item -ItemType File -Path (Join-Path $directory "cancel") -Force | Out-Null
