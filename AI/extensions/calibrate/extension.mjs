@@ -470,7 +470,14 @@ function inspectedReview(events, completedCalls, runId, input, base) {
 }
 
 function replaySessionEvents(home, sessionId) {
-  const events = readEvents(path.join(home, "session-state", sessionId));
+  let events;
+  try {
+    events = readEvents(path.join(home, "session-state", sessionId));
+  } catch (error) {
+    // An unused skill needs no evidence. The changed-source check still requires a matching invocation.
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
   requireValue(events[0]?.type === "session.start" && events[0].data.sessionId === sessionId,
     "Skill evidence belongs to a different replay session");
   return events;
