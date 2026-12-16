@@ -1,6 +1,6 @@
 ---
 name: fix-issue
-description: Use when the user wants to work on / fix / implement a GitHub issue — either a specific one by number or URL, or "pick an issue and fix it" with no issue named, in which case it selects one from the repo's open issues regardless of assignee. Pulls the issue (and its first open sub-issue, if any), reproduces the bug first when it is a bug, produces an implementation plan for the user to accept, implements it after acceptance, verifies the fix and hands the user steps to confirm it themselves, opens a PR linked to the issue, enables auto-merge behind GitHub approval gates, fixes PR build/CI failures, addresses and resolves every PR review comment, monitors the merge on a schedule, then syncs and rebuilds the default branch and cleans up the branch/worktree. Trigger phrases include "fix issue", "fix #123", "work on issue", "implement this issue", "pick up an issue", "start on #123", "address the PR comments".
+description: Use when the user wants to work on / fix / implement a GitHub issue — either a specific one by number or URL, or "pick an issue and fix it" with no issue named, in which case it selects one from the repo's open issues regardless of assignee. Pulls the issue (and its first open sub-issue, if any), reproduces the bug first when it is a bug, produces an implementation plan for the user to accept, implements it after acceptance, verifies the fix and hands the user steps to confirm it themselves, opens a PR linked to the issue, enables auto-merge behind GitHub approval gates, fixes PR build/CI failures, addresses and resolves every PR review comment, monitors the merge on a schedule, then syncs and verifies the default branch and cleans up the branch/worktree. Trigger phrases include "fix issue", "fix #123", "work on issue", "implement this issue", "pick up an issue", "start on #123", "address the PR comments".
 ---
 
 # Fix Issue
@@ -27,17 +27,15 @@ before any code is written, accepts the fix before the PR is raised, and approve
   an environment you can't exercise, a gate you can't run — stop and **inform a human via `ask_user`**
   rather than assuming success or handing off unverified work.
 - **Verify before you ask.** Every expected result in the plan's test plan is checked against a real
-  run *before* the user is asked to accept, and the user is handed concrete steps (with the exact
-  artifact path) to confirm it themselves. Never ask someone to accept a change you have not
-  exercised end to end.
+  run *before* the user is asked to accept. Give them the verification steps in step 6. Never ask
+  someone to accept a change you have not exercised end to end.
 - **No PR without acceptance.** The user must accept the implemented fix before `gh pr create`.
 - **Green before handoff.** PR checks must be green (or the remaining failures proven pre-existing
   and unrelated) before asking the user to review.
 - **Every review comment gets closed.** No PR is handed back while a review thread is unresolved —
   each comment is either fixed, or answered with reasoning and explicitly agreed as out of scope.
-- **Finish at a clean, current checkout.** After a merge, sync the default branch, rebuild if the
-  merge changed anything buildable, and confirm the result — the run is not done until the user's
-  working checkout reflects the merged code.
+- **Finish at a clean, current checkout.** After a merge, sync and verify the user's default
+  checkout as described in step 11.
 - **Verify, don't assume.** Run the real test/build commands and paste real output. A claim is not
   proof.
 
@@ -399,7 +397,7 @@ non-invasive repro from step 2 is the only pre-acceptance artifact.
    - The worktree directory is `.worktree/<work-issue-number>-<short-slug>` **inside the repo root**,
      one directory per issue.
    - Keep the current session and directory. Use `git -C $wt` and absolute paths under `$wt` for file operations.
-   - The worktree needs its own build/configure step; do not reuse the main checkout's build output.
+   - Use only the worktree's own build outputs. Follow step 6.8 to decide whether to build.
    - **Never share, symlink, or junction a build/dependency directory between the worktree and the
      main checkout** to "save time" on an expensive configure. A package manager (vcpkg, npm, cargo,
      nuget) running in the worktree can *delete and rebuild* whatever it finds there, destroying the
@@ -418,9 +416,10 @@ non-invasive repro from step 2 is the only pre-acceptance artifact.
 
 3. Implement the plan's steps in order. Stay inside the plan's scope — if implementation reveals the
    plan is wrong, stop, say so, and return to step 4 with a revised plan rather than improvising.
-4. Run the tests named in the plan. The repro test must now pass. Use the smallest targeted
-   build/lint/test commands covering the change; escalate to the full suite only if targeted runs
-   suggest wider impact.
+4. Run the checks required by the plan and repository. The repro test must now pass. Decide separately whether
+   those checks need a built artifact (step 6.8). If not, run them without configuring or compiling the product.
+   Use the smallest targeted build/lint/test commands covering the change; expand coverage when required or
+   when targeted runs suggest wider impact.
 5. Paste the real command output. If the repo defines a visual/manual gate for this kind of change,
    run it and inspect the result — a green test run alone is not proof. When working in a worktree,
    confirm you are validating **that** worktree's binary/artifacts, not a stale one from the main
@@ -450,19 +449,25 @@ user is asked to accept anything. **No proof, not done** — this holds for feat
    result cannot be checked automatically, say so and cover it in the manual steps below — never
    silently mark it done.
 4. **Check for regressions.** Run the targeted suite; if the change touches shared/hot code, run the
-   full suite. Confirm no previously passing test now fails.
+   full suite. Confirm no previously passing test now fails. A newer commit alone does not require rerunning a
+   broad suite: reuse a successful broad result only when its recorded inputs and configuration identifiably match
+   the current candidate, and cite that evidence.
 5. **Re-run new or timing-sensitive tests several times** (5–10×) before trusting them. A test that
    passes once may be flaky; say so if a rerun was needed.
 6. **Read your own test source.** Confirm the assertion that pins the fix is a *hard* failure
    (`QCOMPARE`/`assert`/`expect`), not a warning, log line, or soft threshold that would pass even
    with the bug present.
-7. **Exercise the real artifact when the issue is user-visible.** A green unit test does not prove a
-   GUI/CLI/service behaves correctly. Build and run the actual binary, and use the repo's visual or
-   manual gate if it defines one.
-8. **Confirm the artifact is not stale.** Compare the build output's mtime against the branch's last
-   commit time; if the binary is older, delete it and rebuild. Incremental linkers routinely skip
-   relinking an executable when only a library changed. When in a worktree, confirm you are running
-   **that worktree's** artifact, not the main checkout's.
+7. **Exercise user-visible changes on the real surfaces.** A green unit test does not prove a GUI/CLI/service
+   behaves correctly. Use this checkout's actual output and the repo's visual or manual gate if it defines one.
+   After each edit to a runtime input, exercise the changed file and confirm the expected distinctive change
+   on every surface the plan requires.
+8. **Check each required built artifact before use.** Reuse it only with evidence that it was built in this
+   checkout for the required target and configuration and that its build inputs match the current inputs,
+   including uncommitted edits. If the artifact is missing or any match is uncertain or fails, run the normal
+   build. Timestamps, commit IDs and file extensions alone do not establish freshness.
+   Editing a runtime-only input does not invalidate a build. Files embedded, copied or packaged into the
+   output are build inputs even if read at runtime. Clean, delete or force a relink only with evidence that
+   the build missed a changed input.
 9. **Report the measured performance cost** promised by the plan's **Performance** section. If
    the plan named a profiling hook or benchmark, run it before and after and paste both numbers. If
    the plan claimed zero cost in some configuration, demonstrate that configuration is unaffected.
@@ -471,8 +476,8 @@ user is asked to accept anything. **No proof, not done** — this holds for feat
 If the review is no longer current, return to step 5.4 before presenting the fix. Then
 give the user **copy-pasteable verification instructions** — assume they will not read the diff:
 
-- The **absolute path to the built artifact** they should run.
-- The **exact command** to launch it, including any fixture/config file you created for the purpose.
+- The **absolute path** to the required artifact or, if none is required, the file to check.
+- The **exact command** to run the artifact or check, including any fixture/config file you created for the purpose.
 - **Numbered steps** describing what to do and what they should observe if the fix works.
 - A **negative check** — the thing that used to be broken, or a case that must *not* trigger — so a
   false positive is detectable.
@@ -636,7 +641,7 @@ Include the repository, PR URL, work issue, main checkout, worktree, reviewed he
 The prompt must identify its own schedule ID before stopping. Confirm `MERGED` from GitHub, not from a deleted
 branch, an approval, or an empty check list. Do not create a schedule for an already merged or closed PR.
 
-### 11. After the merge: sync, rebuild, re-verify
+### 11. After the merge: sync and re-verify
 
 As soon as the PR is merged — whether you merged it or the user did — bring the user's checkout up
 to date. Do **not** leave them on a stale default branch.
@@ -668,14 +673,14 @@ to date. Do **not** leave them on a stale default branch.
    `git log --oneline origin/<default-branch>..HEAD`, then `git rebase origin/<default-branch>` to
    replay them, and tell the user exactly which commits are still unpushed and how to push or drop
    them.
-4. **Rebuild if the merge changed anything buildable.** Merged commits from other people can land
-   alongside yours. Build the whole project, not just your target — a new test file or source file
-   added by the merge will not exist as a build artifact otherwise, and test runners will fail with
-   "executable not found".
-5. **Re-run the test suite against the merged code.** Your branch passing is not the same as the
-   merge result passing; a semantic conflict only shows up post-merge. Paste the result.
-6. **Confirm the shipped artifact is rebuilt from merged code**, using the same staleness check from
-   step 6 (mtime vs. merge commit time; force-rebuild if the linker skipped it).
+4. **Compare the merged tree with the verified candidate.** Build the whole project if another buildable
+   change landed alongside yours (including a new target) or the plan or repository requires it. Otherwise
+   apply step 6.8 only to the targets needed for merged checks and shipped artifacts. Use the main checkout's
+   outputs, never the worktree's.
+5. **Verify the merged tree.** Run every check the plan or repository explicitly requires on the merged checkout.
+   For other applicable tests, apply step 6.4 to the merged inputs and run any checks not covered by valid reuse.
+   Paste the results.
+6. **Confirm any required shipped artifact reflects the merged code** using step 6.8.
 
 If anything fails here, treat it as a live regression and fix it — do not close out the run with a
 broken default branch.
