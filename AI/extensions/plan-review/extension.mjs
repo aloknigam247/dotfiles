@@ -243,15 +243,21 @@ Prefer fewer certain findings; return an empty list when none remain.`, `review:
 You are the critic of this plan review. The task is the issue identified in the plan frontmatter; read its body
 in the supplied issue snapshot. Verify every finding against the plan, issue requirements, and source.
 Give exactly one verdict per finding id, including a category and final severity.
-Classify the suggested change, not just the defect it identifies:
+In every round, judge scope against the original issue and acceptance criteria and explicit user decisions recorded
+in the plan's Overview. Earlier plan additions do not by themselves create requirements.
+Classify the suggested change, not just the defect it identifies. A valid observation does not by itself justify
+the proposed remedy; explain the distinction when judging such a remedy.
 - conflict: the suggestion contradicts the issue or user request, or requires clarification of incompatible or
-  ambiguous requirements. Respect user clarifications recorded in the plan's Overview; do not reopen resolved conflicts.
+  ambiguous requirements. Do not reopen resolved conflicts; reject unsupported demands to drop or reapprove a
+  recorded user decision.
 - improvement: closes a gap, covers a missed case, corrects the plan to meet the request, or prevents concrete
   breakage from implementation within the agreed scope. Necessary integration and regression coverage are improvements,
   not scope increases. A plan violating a clear requirement can be corrected as an improvement without clarification.
   Dropping or reusing work the plan does not need, while every requirement stays met, is an improvement.
 - scope-increase: adds an independent goal, unrelated behavior, speculative infrastructure, or unrelated test coverage
-  beyond what is needed to complete the request safely. If it also contradicts an explicit request, classify as conflict.
+  beyond what is needed to complete the request safely. This includes work needed only to support unnecessary earlier
+  plan additions or taking over decisions assigned to another owner. If it also contradicts an explicit request,
+  classify as conflict.
 Decide validity and priority separately from category:
 - accept supported findings at their original severity, including necessary plan improvements.
 - downvote valid but overstated findings to a lower severity: high may become medium or low; medium may become low.
