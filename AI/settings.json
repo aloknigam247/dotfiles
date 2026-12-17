@@ -55,7 +55,7 @@
   ],
   "enabledPlugins": {
     "browser-use": true,
-    "computer-use": false
+    "computer-use": true
   },
   "experimental": true,
   "extensions": {
