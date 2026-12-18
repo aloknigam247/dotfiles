@@ -39,6 +39,7 @@ the workflow retains local snapshots, evidence, and the proposed patch alongside
 | `cases[].commands` | Approved PowerShell checks for claims that require execution. Make failures throw or return a nonzero exit code. |
 | `cases[].inputs` | Checkout-relative text files the judge needs, captured before replay. Include the original code or plan being reviewed. |
 | `correction` | Explain the user's correction to the editor, not the replay or judge. |
+| `issueAuth` | Optional `gh` account selector for the read-only issue snapshot given to `plan-review`; defaults to `auth`. |
 | `model` | Explicit model for all roles; follow the caller's model policy. |
 | `repository` | Absolute path to the root of a clean checkout. Only committed task files enter the fixture. |
 | `reviewBase` | For a Git diff review, specify the original comparison commit, a distinct ancestor of `revision`. Required for `code-review`. |
@@ -61,12 +62,13 @@ If a task needs unavailable data, external writes, or unsupported tools, stop ra
 
 Call `run_dynamic_workflow` with name `calibrate` and `args: { "manifest": "<absolute path>" }`. Set no limits unless
 requested. The [runner](scripts/run_calibration.ps1) uses fresh visible sessions. It loads candidate instructions from
-copied context, then moves task operations to a separate input checkout. The independent judge gets the original task,
+copied context, then moves task operations to a separate input checkout. Replays get every tool and permission inside
+a sandbox limited to the fixture, without network or credentials. The independent judge gets the original task,
 frozen inputs, criteria, and generated evidence. External CLI usage is separate from workflow subagent usage.
 
 Inspect the completed run using `dynamic_workflows_manage` with `operation: "inspect-run"`. Report launch, permission,
-or evidence failures without relaxing restrictions. A repeated candidate, stalled improvement, or failed holdout pauses
-the loop. Explain the remaining gap rather than continuing automatically.
+or evidence failures without relaxing restrictions. A repeated candidate or invalid edit, stalled improvement, or failed
+holdout pauses the loop. Explain the remaining gap rather than continuing automatically.
 
 ## Handoff
 

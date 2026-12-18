@@ -152,18 +152,18 @@ if ($PSCmdlet.ParameterSetName -eq "Replay") {
     }
     $jobFields = @{
         agent = $case.agent
+        allowAll = $true
         input = $task
+        issueSnapshotPath = $snapshot.issueSnapshotPath
         permissions = @("read($task)", "read($task\**)", "write($task\**)")
         prompt = "First call change_session_directory to move to $task. Stop if the move fails. " +
             "Keep the starting project's instructions. Work only in the input checkout. " +
             $reviewInstruction + "Do not publish or commit.`n`n" + $snapshot.replayPrompt
         role = "replay"
-        tools = @("apply_patch", "change_session_directory", "glob", "rg", "skill", "view")
         worktree = $context
     }
     if ($snapshot.replayExtensions) {
         $jobFields.approveAllTools = $true
-        $jobFields.tools += @("dynamic_workflows_manage", "run_dynamic_workflow")
     }
     if ($snapshot.reviewBase) {
         $jobFields.evidencePath = $diffPath
@@ -212,9 +212,40 @@ if ($jobFields) {
 
 function Write-RoleSettings($Spec) {
     $ancestors = @{}
+    $environment = @{}
     $readOnly = @($Spec.home, $Spec.worktree)
     $writable = @()
     $checkout = $Spec.input ?? $Spec.verificationInput
+    if ($Spec.role -eq "replay") {
+        $copilotPath = (Get-Command copilot.exe -CommandType Application -ErrorAction Stop |
+            Select-Object -First 1).Source
+        $versionOutput = & $copilotPath --version 2>$null
+        $versionMatch = [regex]::Match(($versionOutput -join "`n"), "GitHub Copilot CLI (\d+\.\d+\.\d+)")
+        if ($LASTEXITCODE -ne 0 -or !$versionMatch.Success) {
+            throw "Could not resolve the Copilot CLI package version for the rg sandbox grant."
+        }
+        $rgDirectory = Join-Path $env:LOCALAPPDATA (
+            "copilot\pkg\win32-x64\$($versionMatch.Groups[1].Value)\ripgrep\bin\win32-x64"
+        )
+        if (!(Test-Path -LiteralPath (Join-Path $rgDirectory "rg.exe") -PathType Leaf)) {
+            throw "The Copilot-bundled rg executable is missing."
+        }
+        $readOnly += $rgDirectory
+    }
+    if ($Spec.issueSnapshotPath) {
+        $homePath = [IO.Path]::GetFullPath($Spec.home)
+        $snapshotPath = [IO.Path]::GetFullPath($Spec.issueSnapshotPath)
+        $relative = [IO.Path]::GetRelativePath($homePath, $snapshotPath)
+        if ($relative -eq "." -or $relative -eq ".." -or
+            $relative.StartsWith("..\", [StringComparison]::OrdinalIgnoreCase) -or
+            [IO.Path]::IsPathRooted($relative)) {
+            throw "Calibration issue snapshot must be inside the isolated Copilot home."
+        }
+        if (!(Test-Path -LiteralPath $snapshotPath -PathType Leaf)) {
+            throw "Calibration issue snapshot is missing."
+        }
+        $environment["KUBER_CALIBRATION_ISSUE_SNAPSHOT_PATH"] = $snapshotPath
+    }
     if ($checkout) {
         $readOnly += [IO.Path]::GetFullPath((Join-Path $checkout "..\..\snapshot.git"))
         $writable += $checkout
@@ -232,6 +263,7 @@ function Write-RoleSettings($Spec) {
     $extensions = $Spec.role -eq "replay" -and $Spec.approveAllTools -eq $true
     Write-JsonFile @{
         disableAllHooks = $true
+        env = $environment
         experimental = $extensions
         extensions = @{ enabled = $extensions }
         ide = @{ autoConnect = $false }
@@ -239,7 +271,7 @@ function Write-RoleSettings($Spec) {
         sandbox = @{
             addCurrentWorkingDirectory = $false
             allowBypass = $false
-            allowDevToolAccess = $false
+            allowDevToolAccess = $Spec.role -eq "replay"
             auth = @{ gh = $false; git = $false }
             enabled = $true
             sandboxExtensions = $true
@@ -378,12 +410,15 @@ try {
         "--disable-builtin-mcps", "--model", $spec.model, "--no-ask-user",
         "--output-format", "json", "--sandbox", "--secret-env-vars=COPILOT_GITHUB_TOKEN",
         "--sync-session=off", "--trust-folder",
-        "--usage-output-file", (Join-Path $directory "usage.json"),
-        "--available-tools"
+        "--usage-output-file", (Join-Path $directory "usage.json")
     )
-    $arguments += @($spec.tools)
+    if ($spec.tools) { $arguments += @("--available-tools") + @($spec.tools) }
     if ($spec.input) { $arguments += @("--add-dir", $spec.input) }
-    if ($spec.approveAllTools -eq $true) { $arguments += "--allow-all-tools" }
+    if ($spec.allowAll -eq $true) {
+        $arguments += "--allow-all"
+    } elseif ($spec.approveAllTools -eq $true) {
+        $arguments += "--allow-all-tools"
+    }
     if ($effective.extensions.enabled -eq $true) { $arguments += "--experimental" }
     if ($spec.agent) { $arguments += @("--agent", $spec.agent) }
     if ($spec.autoTier) { $arguments += @("--auto-tier", $spec.autoTier) }
@@ -463,9 +498,14 @@ try {
         })) { throw "The $($spec.role) session did not read the complete evidence." }
     }
     if ($spec.input) {
-        $calls = @($events | Where-Object type -eq "tool.execution_start")
+        $calls = @($events | Where-Object { $_.type -eq "tool.execution_start" -and !$_.agentId })
         $moves = @($calls | Where-Object { $_.data.toolName -eq "change_session_directory" })
-        if ($moves.Count -ne 1 -or $calls[0].data.toolCallId -ne $moves[0].data.toolCallId -or
+        $setupTools = @(
+            "fetch_copilot_cli_documentation", "get_context_remaining", "report_intent", "session_artifacts", "skill",
+            "sql", "tool_search_tool"
+        )
+        $taskCalls = @($calls | Where-Object { $_.data.toolName -notin $setupTools })
+        if ($moves.Count -ne 1 -or $taskCalls[0].data.toolCallId -ne $moves[0].data.toolCallId -or
             $moves[0].data.arguments.path -ne $spec.input -or !($events | Where-Object {
                 $_.type -eq "tool.execution_complete" -and $_.data.toolCallId -eq $moves[0].data.toolCallId -and
                 $_.data.success

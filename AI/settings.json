@@ -92,7 +92,7 @@
   "sessionManagementTools": {
     "enabled": true
   },
-  "showReasoning": true,
+  "showReasoning": false,
   "sidebar": {
     "enabled": true,
     "hoverFocus": true,
@@ -165,5 +165,6 @@
     "publishNewSessionsByDefault": true,
     "requireConnectionBinding": true
   },
-  "sessionDirectoryTool": true
+  "sessionDirectoryTool": true,
+  "programmaticToolCalling": true
 }
