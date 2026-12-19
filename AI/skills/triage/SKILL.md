@@ -23,8 +23,8 @@ Do not implement the task during triage.
 Resolve the target checkout and GitHub repository from the current working directory, not this skill's directory.
 Read its applicable instructions, `.github\triage.md`, and guides for the affected areas.
 
-The repository policy supplies category selection, domain-specific investigation and validation requirements, and any
-special issue template. This skill owns the shared process below. Do not duplicate architecture, commands, or
+The repository policy supplies domain-specific investigation and validation requirements and any special issue
+template. This skill defines issue types and the shared process. Do not duplicate architecture, commands, or
 conventions already defined in repository guides. If policy is missing or contradictory, clarify before drafting.
 
 ## Investigate and plan
@@ -32,7 +32,7 @@ conventions already defined in repository guides. If policy is missing or contra
 1. Confirm the requested outcome, affected surfaces, actual versus expected behavior, constraints, and exclusions.
    Resolve ambiguous scope with `ask_user`.
 2. Give a fresh general-purpose investigator the clarified task, target checkout, repository policy, and relevant
-   guides. Request source-backed findings, not implementation. For a spike, map the questions rather than solving it.
+   guides. Request source-backed findings, not implementation. For `investigate`, outline questions, not answers.
 3. Collect task-relevant findings: affected surfaces, representative file/symbol anchors, discovery searches, confirmed
    bug cause, proposed approach, consumer and completion demonstration, validation cases, source complexity, and
    unresolved questions. Include child scopes, dependencies, and proposed merges only when applicable. These guide
@@ -68,31 +68,32 @@ never downgrade a rating or treat approval as a blanket exception. Clarify uncer
 
 ## Draft the issue
 
-Use a Conventional Commit-style title and the repository's category policy. The primary category follows the prefix:
-`ci` maps to `chore`, `feat` to `feature`, `fix` to `bug`, and `perf` to `performance`; category-name prefixes map to
-themselves. Keep labels in metadata, including exactly one `complexity: low`, `complexity: medium`, or
-`complexity: high`. Every native child also needs `sub-issue`.
+Use a Conventional Commit-style title. For products and internal tooling alike, choose the most specific type label
+below by requested outcome, not by title or commit prefix. `fix` is a commit type, not an issue label. Do not add
+types for incidental changes. Leave pure housekeeping without a type if none fits.
 
-A spike produces findings without changing repository code or documentation. Use questions and decision criteria,
-not implementation tests; the repository policy determines how its category labels combine.
+Give each new issue exactly one `complexity: low`, `complexity: medium`, or `complexity: high` label. Express
+parent-child relationships only through GitHub's native hierarchy, never a label.
 
-Start the body with a short what-and-why paragraph, never a Summary heading. Use the title's heading set below as a
-default. Combine or omit sections that add no distinct necessary information, while preserving required tracking-role
-content and repository-specific templates.
+Start the body with a short what-and-why paragraph, never a Summary heading. Combine or omit sections that add no
+distinct necessary information, while preserving required tracking-role content and repository-specific templates.
 
-| Type | Headings, in order |
-|---|---|
-| Bug | Current behavior; Root cause; Proposed fix; Acceptance and validation |
-| Docs | Documentation gap; Proposed update; Review criteria |
-| Feature | Problem; Proposed solution; Acceptance and validation |
-| Maintenance | Current problem; Proposed change; Behavior to preserve, when needed; Validation |
-| Performance | Current performance; Proposed improvement; Measurement and success criteria |
-| Spike | Questions to answer; Investigation scope; Deliverables and decision criteria |
-| Tracking parent | Outcome; Done when; Decisions, only for shared rules |
+| Type label | Requested outcome | Default headings, in order |
+|---|---|---|
+| `bug` | Correct broken behavior | Current behavior; Root cause; Proposed fix; Acceptance and validation |
+| `docs` | Documentation changes only | Documentation gap; Proposed update; Review criteria |
+| `feat` | New or expanded capability, including new automation | Problem; Proposed solution; Acceptance and validation |
+| `investigate` | Findings only, no implementation or repository changes | Questions to answer; Investigation scope; Deliverables and decision criteria |
+| `perf` | Improve speed or reduce resource use | Current performance; Proposed improvement; Measurement and success criteria |
+| `refactor` | Restructure or clean up without changing behavior | Current problem; Proposed change; Behavior to preserve, when needed; Validation |
+| `test` | Add, change, or remove tests | Coverage gap; Proposed tests; Expected results |
 
-Add Alternatives considered, Out of scope, or Risks only for actionable content. A tracking parent's Outcome starts
-with "Tracking only — not an implementation assignment." Keep implementation and tests in its leaves, and express
-child ordering through native dependencies rather than a body list.
+For `investigate`, use questions and decision criteria instead of implementation tests. Add Alternatives considered,
+Out of scope, or Risks only for actionable content.
+
+For a tracking parent, use Outcome, Done when, and Decisions (only for shared rules). Start Outcome with
+"Tracking only — not an implementation assignment." Keep implementation and tests in its leaves, and express child
+ordering through native dependencies rather than a body list.
 
 ### Readability
 
@@ -169,8 +170,9 @@ unavailable, report the blocker and obtain approval before using a chat-only pre
 
 ## Relations and publication
 
-Publish through `gh` with an explicit target repository and body file. For new issues, ensure accepted labels exist
-and assign `@me`. Create parents before their new descendants. Read back every successful creation before proceeding.
+Publish through `gh` with an explicit target repository and body file. Do not create or apply type labels outside
+[Draft the issue](#draft-the-issue). For new issues, ensure accepted labels exist and assign `@me`. Create parents
+before their new descendants. Read back every successful creation before proceeding.
 Check native relationships before adding them; preserve an existing different parent rather than force-reparenting.
 
 | Relationship | Native representation |
