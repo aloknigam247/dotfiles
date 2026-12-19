@@ -1,11 +1,5 @@
 # dotfiles: repository triage policy
 
-## Categories
-
-Choose exactly one primary category: `bug`, `chore`, `docs`, `feature`, `performance`, `refactor`, `tech-debt`.
-For findings-only investigation, add `spike` alongside that category, usually `chore`; do not replace the primary
-category with `spike`.
-
 ## Investigation
 
 Use `.github\copilot-instructions.md` Project Structure and the relevant package's `setup.ps1` and local guidance.
