@@ -399,18 +399,20 @@ function Start-CpTower {
 # ╰───────────────────╯
 Remove-Item -Force alias:ls -ErrorAction SilentlyContinue
 Remove-Item -Force alias:rm -ErrorAction SilentlyContinue
-function bg   { wt -f -d $PWD.Path --colorScheme $current_theme pwsh -NoProfile -C "$args" }
-function fd   { fd.exe --hyperlink=auto $args }
-function grep { D:\Scoop\apps\msys2\current\usr\bin\grep.exe --color=auto -En $args }
-function la   { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -AF --color=auto $args }
+function bg      { wt -f -d $PWD.Path --colorScheme $current_theme pwsh -NoProfile -C "$args"                }
+function cortana { copilot.exe -C d:\cortana --continue                                                      }
+function fd      { fd.exe --hyperlink=auto $args                                                             }
+function grep    { D:\Scoop\apps\msys2\current\usr\bin\grep.exe --color=auto -En $args                       }
+function la      { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -AF --color=auto $args                         }
 function lazygit { lazygit.exe -ucf "$env:APPDATA\lazygit\config.yml,$env:APPDATA\lazygit\$($lazygit_theme)" }
-function lla  { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -AlF --color=auto $args }
-function ls   { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -F --color=auto $args }
-function nvim { nvim.exe $args; Write-Host -NoNewline "`e[0 q" }
-function pdbg { code .; python -Xfrozen_modules=off -m debugpy --listen 5678 --wait-for-client $args }
-function rg   { rg.exe -LS --hyperlink-format vscode $args }
-function rm   { D:\Scoop\apps\msys2\current\usr\bin\rm.exe -rf $args }
-function tree { tre.exe -a $args }
+function lla     { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -AlF --color=auto $args                        }
+function ls      { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -F --color=auto $args                          }
+function nvim    { nvim.exe $args; Write-Host -NoNewline "`e[0 q"                                            }
+function pdbg    { code .; python -Xfrozen_modules=off -m debugpy --listen 5678 --wait-for-client $args      }
+function rg      { rg.exe -LS --hyperlink-format vscode $args                                                }
+function rm      { D:\Scoop\apps\msys2\current\usr\bin\rm.exe -rf $args                                      }
+function sage    { copilot.exe -C d:\sage --continue                                                         }
+function tree    { tre.exe -a $args                                                                          }
 
 function ai {
     try {
