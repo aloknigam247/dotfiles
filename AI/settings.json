@@ -58,9 +58,6 @@
     "computer-use": true
   },
   "experimental": true,
-  "extensions": {
-    "disabledExtensions": []
-  },
   "footer": {
     "showAgent": true,
     "showAiUsed": true,
@@ -92,7 +89,7 @@
   "sessionManagementTools": {
     "enabled": true
   },
-  "showReasoning": false,
+  "showReasoning": true,
   "sidebar": {
     "enabled": true,
     "hoverFocus": true,
