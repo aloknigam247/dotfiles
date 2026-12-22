@@ -31,8 +31,8 @@ before any code is written, accepts the fix before the PR is raised, and approve
   artifact path) to confirm it themselves. Never ask someone to accept a change you have not
   exercised end to end.
 - **No PR without acceptance.** The user must accept the implemented fix before `gh pr create`.
-- **Green before handoff.** PR checks must be green (or the remaining failures proven pre-existing
-  and unrelated) before asking the user to review.
+- **Green before handoff.** Every reported and required PR check must be green (or the remaining
+  failures proven pre-existing and unrelated) before asking the user to review.
 - **Every review comment gets closed.** No PR is handed back while a review thread is unresolved —
   each comment is either fixed, or answered with reasoning and explicitly agreed as out of scope.
 - **Finish at a clean, current checkout.** After a merge, sync the default branch, rebuild if the
@@ -522,6 +522,13 @@ gh pr checks <pr> --watch --interval 30
 It blocks until every check concludes and exits nonzero if any failed. For a failed check, read the
 failing steps' log with `gh run view <run-id> --log-failed` (the run ID is in the check's URL).
 
+`gh pr checks` lists only checks that have reported for the current head. Take required checks from every
+applicable ruleset (`gh api --paginate repos/<owner>/<repo>/rules/branches/<base>`) and classic branch protection
+(`protection.required_status_checks` from `gh api repos/<owner>/<repo>/branches/<base>`); an empty list in one
+source does not cancel another. A required check that has not reported stays pending, even when other checks have
+passed; if it still has not reported about two minutes after the head was pushed, report it as a blocker instead of
+handing off.
+
 For each failure:
 
 1. Read the actual log — never guess from the job name.
@@ -535,10 +542,13 @@ and do not silently absorb it into this PR.
 
 Re-run a flaky-looking failure once before treating it as real, and say so if a rerun was needed.
 
-If **no checks are ever reported** (`gh pr checks` keeps reporting no checks), the repo may
-have no CI on PRs. After ~2 minutes of nothing, stop polling, confirm with the user whether CI is
-expected, and if not, skip to step 9 — noting explicitly that the PR has no CI coverage and local
-test results are the only evidence.
+If no checks have reported, decide whether CI is still registering instead of asking whether it is expected. CI is
+plausible when a required check applies, the head has a queued or in-progress run (`gh run list --commit <head-sha>`),
+or a `.github/workflows` file's `pull_request` or `pull_request_target` trigger matches this PR. If so, poll for up to
+about two minutes; if only optional CI is still missing, continue to step 9, whose exit condition rechecks it.
+Otherwise, continue to step 9 immediately. If no checks have reported by handoff, report that no checks ran, not that
+checks passed. Any failed or partial status, rule, or workflow read is unknown state; report it rather than treating
+it as no checks.
 
 ### 9. Resolve every review comment
 
@@ -575,11 +585,11 @@ reviewers, GitHub Copilot code review, and any bot.
    ```
    If resolving fails (permissions, or the thread belongs to a review you can't resolve), say so
    explicitly and list the unresolved threads — do not claim they are closed.
-6. Push the fixes and **re-run step 8** — new commits re-trigger CI, and the build must be green
+6. Push the fixes and **re-run step 8** — new commits can re-trigger CI, so step 8 must complete
    again after review fixes.
 7. **Exit condition:** every review thread is resolved (or explicitly listed as intentionally
-   unresolved with the user's agreement) **and** checks are green. Verify with a final
-   `reviewThreads` query showing `isResolved: true` — do not assert this from memory.
+   unresolved with the user's agreement) **and** step 8 is complete when rechecked for the current head.
+   Verify with a final `reviewThreads` query showing `isResolved: true` — do not assert this from memory.
 
 Repeat this step for each new round of review feedback until no open threads remain.
 
@@ -588,7 +598,8 @@ Repeat this step for each new round of review feedback until no open threads rem
 Once steps 8–9 are complete and [mandatory code review](#mandatory-code-review) is current:
 
 1. Enable squash auto-merge for the accepted PR head. First verify that the repository allows auto-merge and the
-   target branch enforces human approval, required checks, and conversation resolution. If a gate is missing,
+   target branch enforces human approval and conversation resolution. Do not require any checks to be configured;
+   GitHub enforces whichever checks the repository requires. If a gate is missing,
    keep auto-merge disabled and report the blocker;
    do not change repository rules, use `--admin`, or use a personal-account bypass. A PR author cannot approve
    their own PR. Keep auto-merge disabled while known CI or review blockers remain.
