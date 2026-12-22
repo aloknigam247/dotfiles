@@ -222,9 +222,9 @@ test result.
 
 **First check whether the issue already carries the research.** Issues produced by the `triage` skill
 contain **Proposed approach**, **Affected files & components**, **Testing requirements**, and (for
-bugs) a root cause. If those sections are present, **do not launch a research subagent** — lift them
-straight into the plan, and spend your effort only on verifying that the `file:line` references and
-symbols still exist in the current tree (things drift after triage). Note any drift in the plan.
+bugs) a root cause. If those sections are present, **do not launch a research subagent**. Reuse the research,
+but apply the **design check** below to the proposed approach before drafting. Verify the `file:line` references
+and symbols against the current tree and note any drift in the plan.
 
 Otherwise, launch a **`general-purpose`** subagent with **no prior conversation context** — write the
 prompt from scratch. Include:
@@ -235,13 +235,18 @@ prompt from scratch. Include:
   nested `AGENTS.md` in the subtrees it will touch, and to honor the repo's stated
   correctness/performance invariants, conventions, and test tiers.
 - The instruction to **investigate only — write no code, make no edits**.
+- The **design check**: identify the smallest missing responsibility. Leave existing responsibilities with their
+  owners and reuse tools and workflows instead of mirroring them. For material design choices, compare the proposal
+  with a simpler way to meet all requirements. Keep a proposed abstraction or operation only if removing it would
+  leave a concrete requirement unmet or break existing behavior.
 
 The subagent must return:
 
 - `issueType` — one of `feat`, `bug`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, or `ci`.
 - `rootCause` — bugs only: the confirmed cause with `file:line` refs, traced rather than guessed.
-- `approach` — the smallest complete design and every diagram type needed to explain both structure
-  and runtime interaction without duplicating information.
+- `approach` — the smallest complete design. For each significant new responsibility, explain the tradeoff and
+  why a smaller design falls short. List every diagram type needed to explain both structure and runtime interaction
+  without duplicating information.
 - `affected` — `{file, symbol, members, change}` entries for everything that changes or is added.
   `members` lists proposed public properties, methods, signals, fields, or schema keys when the
   change creates or modifies a design surface.
@@ -299,7 +304,8 @@ The subagent must return:
    Section rules:
 
    - Add **Root cause** after **Overview** only for bugs. Omit it for every other type.
-   - **Approach** explains the design in plain language. Use concise bullets where they make distinct steps or decisions
+   - **Approach** explains the design in plain language. Follow step 3's `approach` guidance on significant new
+     responsibilities even when reusing issue research. Use concise bullets where they make distinct steps or decisions
      easier to follow than a paragraph; keep connected explanations in prose. Use the `diagram` skill when available to
      select the provider. Include each diagram needed to explain a distinct design concern without repeating information:
      - a class diagram is mandatory when classes, interfaces, public APIs, or ownership change;
@@ -349,7 +355,8 @@ The subagent must return:
    Present the plan only when `accepted` and `conflicts` are empty. If an improvement cannot be safely resolved,
    stop and report the blocker; do not ask for routine comment-by-comment approval or silently treat findings as
    resolved.
-3. Summarize the reviewed plan in chat (concise — the file has the detail).
+3. Summarize the reviewed plan in chat (concise — the file has the detail), surfacing each significant new
+   responsibility, tradeoff, and justification from **Approach**.
 4. **⛔ HARD RULE — ALWAYS open the plan in mdview before asking for acceptance. No exceptions.**
    The `ask_user` accept/edit/reject gate in step 5 chat summary alone is never sufficient. Render the plan
    file with the release binary:
