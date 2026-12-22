@@ -116,9 +116,10 @@ const VERDICTS_SCHEMA = {
           id: { type: "string" },
           reason: { type: "string" },
           severity: { enum: ["high", "medium", "low"], type: "string" },
+          suggestion: { minLength: 1, type: "string" },
           verdict: { enum: ["accept", "downvote", "reject"], type: "string" },
         },
-        required: ["category", "id", "reason", "severity", "verdict"],
+        required: ["category", "id", "reason", "severity", "suggestion", "verdict"],
         type: "object",
       },
       type: "array",
@@ -281,13 +282,22 @@ Prefer fewer certain findings; return an empty list when none remain.`, `review:
 You are the critic of this plan review. The task is the issue identified in the plan frontmatter; read its body
 in the supplied issue snapshot. Verify every finding against the plan, issue requirements, and source.
 Give exactly one verdict per finding id, including a category and final severity.
-Apply the shared necessity test independently to every suggested remedy before deciding severity. Classify the
-suggested change, not just the defect it identifies; a sound observation alone does not justify its remedy.
-For every blocking improvement, including material scope reduction, the reason must cite the authoritative anchor
-and explain what fails without the remedy, or identify the necessary change and its concrete regression relative to
-the current checkout. For scope reduction, also identify what can be dropped or reused and show that every authoritative
-requirement remains met. Explain what requirement fails or necessary-behavior regression remains if the work is retained;
-unnecessary work or a simpler alternative alone does not establish blocking priority.
+Apply the shared necessity test, proportionality, and component ownership independently to every proposed remedy
+before deciding category or severity. Require the missing guarantee, not new ownership: preserve delegated
+responsibilities and prefer the smallest sufficient correction at an existing enforcement point, including stopping
+safely when that satisfies the requirement. Do not demand support for speculative operations, an independent redesign,
+or cascading hardening and tests needed only by earlier suggestions. Preserve necessary integration and its proof.
+If a concern is valid but its remedy overreaches, keep the real gap and narrow the remedy rather than accepting the
+bundle or rejecting the entire concern. Return the final actionable remedy in suggestion for every verdict; retain
+the original suggestion only when it needs no narrowing. Classify and prioritize the resulting remedy, not merely
+the observation. The suggestion itself, not just the reason, must reflect the scope decision.
+For every blocking improvement, the reason must identify the original requirement, recorded user decision, or
+mandatory format rule that fails without the smallest correction, or the concrete regression relative to the current
+checkout caused by necessary work. Explain why the remedy is proportionate and respects component ownership.
+For scope reduction, identify what can be dropped or reused and show that every authoritative requirement remains
+met. Explain what requirement fails or necessary-behavior regression remains if the work is retained; unnecessary
+work or a simpler alternative alone does not establish blocking priority. On later rounds compare against original
+scope and recorded decisions, not accumulated plan surface or previous suggestions treated as new requirements.
 - conflict: an actual incompatibility or consequential ambiguity between authoritative requirements needs user
   clarification. Cite both sides and explain why necessary work cannot satisfy them together. Do not reopen resolved
   choices; reject unsupported demands to drop or reapprove a recorded user decision. An unnecessary suggestion that
@@ -317,10 +327,11 @@ ${JSON.stringify(findings, null, 2)}`, "critic", VERDICTS_SCHEMA) : null;
     for (const finding of findings) {
       const matches = verdicts.filter((verdict) => verdict.id === finding.id);
       const verdict = matches.length === 1 ? matches[0] : null;
-      if (!verdict || (verdict.verdict === "downvote"
-        ? SEVERITY_ORDER[verdict.severity] <= SEVERITY_ORDER[finding.severity]
-        : verdict.severity !== finding.severity)) {
-        ctx.log(`Missing, duplicate, or invalid priority verdict for ${finding.id}`);
+      if (!verdict || typeof verdict.suggestion !== "string" || !verdict.suggestion.trim()
+        || (verdict.verdict === "downvote"
+          ? SEVERITY_ORDER[verdict.severity] <= SEVERITY_ORDER[finding.severity]
+          : verdict.severity !== finding.severity)) {
+        ctx.log(`Missing, duplicate, or invalid suggestion or priority verdict for ${finding.id}`);
         report.unreviewed.push(finding);
         continue;
       }
@@ -329,6 +340,7 @@ ${JSON.stringify(findings, null, 2)}`, "critic", VERDICTS_SCHEMA) : null;
         category: verdict.category,
         reason: verdict.reason,
         severity: verdict.severity,
+        suggestion: verdict.suggestion,
         verdict: verdict.verdict,
       };
       if (verdict.verdict === "reject") {
