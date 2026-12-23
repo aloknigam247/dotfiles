@@ -124,6 +124,10 @@ When working with Azure DevOps CLI (az boards, az repos), always include --proje
 * Preserve unrelated code and behavior. Do not add opportunistic cleanup, refactoring, or features.
 * Reuse existing code and platform capabilities. Add dependencies, abstractions, configuration, or infrastructure
   only when the current solution requires them, never for hypothetical future needs.
+* Before adding a check, option, or edge case, answer: can it happen in normal use? If it does, would the user notice
+  and recover? What does it cost? Leave it out if it cannot happen, or is easy to notice and recover from. Cases outside
+  normal use are not correctness requirements. Always guard against data loss, leaked secrets, security holes, and wrong
+  or unintended trades.
 
 ## Unit tests
 

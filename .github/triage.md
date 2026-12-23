@@ -4,7 +4,7 @@
 
 Use `.github\copilot-instructions.md` Project Structure and the relevant package's `setup.ps1` and local guidance.
 Identify packages by their top-level directories. Anchor changes to setup variables, functions, config keys, and the
-actual installation/linking path; check Windows/Linux applicability.
+actual installation/linking path.
 
 For package-manager or PowerShell-module changes, reference the corresponding section of that instruction file
 instead of restating its wiring rules.
