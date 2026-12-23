@@ -3,6 +3,17 @@
 Repository conventions and package/module authoring rules live in
 [.github/copilot-instructions.md](.github/copilot-instructions.md).
 
+## Product
+
+- **Purpose:** settings, tools, machine setup and shared AI instructions.
+- **User:** a single user, on their own Windows PCs.
+
+Never needed; do not add code, options or checks for these, and leave existing support as it is:
+
+- other people's machines
+- macOS or Linux
+- old versions of the tools it configures
+
 ## Module lookup
 
 | Module | Start here |
