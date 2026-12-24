@@ -19,7 +19,9 @@ The user's environment is **Windows with PowerShell 7**. Always use PowerShell s
 
 ## Code Style
 
-* Hard-wrap at **120 characters** per line (not 80) as the default for everything you write or edit. Do not re-flow fenced code blocks, tables, long URLs, or lines the surrounding file deliberately keeps unwrapped. String literals are exempt. Do not split or concatenate them solely to satisfy the line limit.
+* By default, hard-wrap code, comments, and prose at **120 characters** (not 80). Do not re-flow fenced code blocks,
+  tables, long URLs, or lines the surrounding file deliberately keeps unwrapped.
+* **Never split or join a string to fit the line limit.** A line over 120 only because of a string is correct.
 * In authored Markdown, tag fenced PowerShell code blocks with `ps1` as the language identifier (not `powershell` or `pwsh`).
 * When adding or editing items in ordered lists, enums, switch cases, XML elements, dictionary entries, or similar sequences where order doesn't affect behavior, maintain **alphabetical order**. This applies to any collection where reordering has no semantic impact (e.g., using directives, property declarations, configuration entries).
 * When adding new fields/properties to an existing file, **do not reorder existing fields** — keep them in their original order. Add each new field in its correct alphabetical position **interspersed** among the existing entries when doing so does not break semantic ordering (e.g., the existing entries are already alphabetical and the surrounding code has no order dependency). If the existing entries are not in a clean alphabetical order, or inserting in place would require moving a pre-existing entry, add the new field(s) as a contiguous alphabetical block instead. Never move a pre-existing entry. This keeps diffs minimal while preserving order where it's cheap to do so.
