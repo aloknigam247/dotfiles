@@ -157,6 +157,7 @@ complete, exact publishable body:
 repo: <owner/repo>
 title: "<exact issue title>"
 Complexity: <low|medium|high>
+session: <current Copilot session ID>
 ---
 ```
 
