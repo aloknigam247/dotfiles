@@ -267,6 +267,7 @@ The subagent must return:
    repo: owner/name
    issue: "Issue title #123"
    type: feat
+   session: <session-id>
    ---
 
    # Plain title describing the change
@@ -298,6 +299,7 @@ The subagent must return:
    - `repo` is the canonical `owner/name`.
    - `issue` is the exact issue title followed by `#<work-issue-number>`, quoted as one YAML string.
    - `type` is one of `feat`, `bug`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, or `ci`.
+   - `session` is the current Copilot session ID.
    - Bug plans also include `reproduction: success` or `reproduction: failed`. No other plan includes
      that field.
 
