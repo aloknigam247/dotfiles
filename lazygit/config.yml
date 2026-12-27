@@ -9,7 +9,6 @@ gui:
       - "◞"
       - "◡"
       - "◟"
-
 git:
   autoFetch: false
   commit:
@@ -22,17 +21,14 @@ git:
   log:
     showGraph: when-maximised
   parseEmoji: true
-
 os:
   editPreset: nvim
-
 notARepository: quit
 promptToReturnFromSubprocess: false
-
 keybinding:
   universal:
-    gotoTop: "<"
-    gotoBottom: ">"
+    gotoTop: ["<", <home>]
+    gotoBottom: [">", <end>]
     prevBlock: ["<left>", "h"]
     nextBlock: ["<right>", "l"]
     redo: "<ctrl+z>"
