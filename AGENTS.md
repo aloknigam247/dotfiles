@@ -55,3 +55,6 @@ Read the selected module's setup first: these scripts change installed software 
 - [.gitmodules](.gitmodules): submodule paths and upstream URLs; see [README.md](README.md) for cloning.
 - [mappings.md](mappings.md): Visual Studio and VS Code shortcut reference.
 - [menu.sh](menu.sh): standalone Bash menu demo, not the menu used by either installer.
+- [repo_standard.md](repo_standard.md): what each of the user's repositories should have. This one has no CI or gate,
+  because [changes are validated locally](.github/copilot-instructions.md#continuous-integration), and the Auto Update
+  job in [powershell/profile.ps1](powershell/profile.ps1) pushes the user's own config edits straight to `main`.
