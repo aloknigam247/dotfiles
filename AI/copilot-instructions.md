@@ -27,9 +27,20 @@ The user's environment is **Windows with PowerShell 7**. Always use PowerShell s
 * When adding new fields/properties to an existing file, **do not reorder existing fields** — keep them in their original order. Add each new field in its correct alphabetical position **interspersed** among the existing entries when doing so does not break semantic ordering (e.g., the existing entries are already alphabetical and the surrounding code has no order dependency). If the existing entries are not in a clean alphabetical order, or inserting in place would require moving a pre-existing entry, add the new field(s) as a contiguous alphabetical block instead. Never move a pre-existing entry. This keeps diffs minimal while preserving order where it's cheap to do so.
 * **Do not use `<c>` or `<code>` tags in C# XML doc comments.** Reference identifiers, literals (`null`, `true`, `false`), and method names as plain text — no inline-code markup. (Use `<see cref="..."/>` only when an actual cross-reference is needed.)
 
+### Readability
+
+Write code to be read. The smallest change means less behavior, not fewer lines.
+
+* Separate the steps of a function with one empty line. Keep the lines of one step together.
+* Do not over-separate. If one block needs more than about five segments, move a step into a named function.
+* Name functions after what they do and variables after what they hold, such as `planFolder` instead of `tmp`.
+* Apply this to code you write or change. Convert other code only when asked, using the `make-readable` skill.
+
+See `~\.copilot\skills\make-readable\example.md` for an example.
+
 ### Local variable ordering
 
-Within a scope, declare variables initialized from self-contained literals/defaults **before**
+Within a segment, declare variables initialized from self-contained literals/defaults **before**
 variables whose values are derived from other sources (function/method calls, parameters, or other
 variables). Group the independent defaults first, then the derived values.
 
@@ -57,7 +68,8 @@ Ordering (any language):
 Comment sparingly and only to aid future readers of the code itself. A comment must earn its place by
 explaining something the code cannot express on its own.
 
-* Explain **why**, not **what** — only when the reasoning is non-obvious from the code.
+* If a segment is not obvious from its names, say what it does or why in one or two lines.
+* Write a longer comment only for complex code with several steps. List the steps, and say why their order matters.
 * Keep comments minimal, factual, and self-contained. Do not add narrative or background.
 * Do NOT include transient or external context in code/config comments:
   * no issue/PR/ticket numbers, links, or "see #NN"
@@ -66,7 +78,7 @@ explaining something the code cannot express on its own.
   * no restating of docs the reader can read themselves (e.g. how a tool's option works)
   * no author names, dates, or TODOs without an owner
 * Prefer zero comments over a comment that merely restates the adjacent code.
-* Put rationale, history, and cross-references in the commit message or PR description — not in the
+* Put the reason for a change, its history, and cross-references in the commit message or PR description — not in the
   source. Those channels carry context without biasing every future reader of the file.
 
 ## Nomenclature
