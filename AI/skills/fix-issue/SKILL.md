@@ -371,7 +371,6 @@ The subagent must return:
 5. `ask_user`: **accept / edit / reject**. On "edit", let the user edit the plan file, wait for
    confirmation, re-read it, and repeat step 4.2 before re-presenting. Recheck the plan hash before accepting
    approval; any edit invalidates the review. Require the plan-review gate in step 4.2 to pass before implementation.
-   On "reject", delete the plan file and stop.
 
 **Make zero edits to any tracked file before acceptance** (repro artifacts per step 2 excepted). The
 non-invasive repro from step 2 is the only pre-acceptance artifact.

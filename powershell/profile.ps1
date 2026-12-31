@@ -400,7 +400,7 @@ function Start-CpTower {
 Remove-Item -Force alias:ls -ErrorAction SilentlyContinue
 Remove-Item -Force alias:rm -ErrorAction SilentlyContinue
 function bg      { wt -f -d $PWD.Path --colorScheme $current_theme pwsh -NoProfile -C "$args"                }
-function cortana { agency.exe cp -C d:\cortana --resumt=cortana                                              }
+function cortana { agency cp -C d:\cortana --resume=cortana                                                  }
 function fd      { fd.exe --hyperlink=auto $args                                                             }
 function grep    { D:\Scoop\apps\msys2\current\usr\bin\grep.exe --color=auto -En $args                       }
 function la      { D:\Scoop\apps\msys2\current\usr\bin\ls.exe -AF --color=auto $args                         }
@@ -411,7 +411,7 @@ function nvim    { nvim.exe $args; Write-Host -NoNewline "`e[0 q"               
 function pdbg    { code .; python -Xfrozen_modules=off -m debugpy --listen 5678 --wait-for-client $args      }
 function rg      { rg.exe -LS --hyperlink-format vscode $args                                                }
 function rm      { D:\Scoop\apps\msys2\current\usr\bin\rm.exe -rf $args                                      }
-function sage    { copilot.exe -C d:\sage --resume=sage                                                      }
+function sage    { copilot -C d:\sage --resume=sage                                                          }
 function tree    { tre.exe -a $args                                                                          }
 
 function ai {
@@ -434,7 +434,7 @@ function bat {
     }
 }
 
-$copilot_model = "auto"
+$copilot_model = "gpt-6.3-astra"
 
 function _IsCopilotResuming([string[]]$argList) {
     $argList -ccontains "--continue" -or $argList -ccontains "--resume" -or $argList -clike "--resume=*"
