@@ -168,6 +168,10 @@ When working with Azure DevOps CLI (az boards, az repos), always include --proje
   (modes, counts, statuses, "until X happens") — point to the live source instead.
 * Write only what the file's reader needs to act. Omit background, history, rationale, transition
   narratives, and "what this fixes" — those belong in the commit/PR, not the file.
+* Exception: an `AGENTS.md` or design doc keeps decisions that limit future changes, with a short reason if
+  someone could otherwise undo them.
+* In my own repositories, correct affected guides and docs with the change. Update the README only when the
+  change matters to users. Format: `D:\dotfiles\information.md`.
 * Every line must earn its place: if removing it loses no actionable meaning, remove it. Prefer the
   shortest file that fully works.
 * Reference, don't repeat: prefer "see X" over re-explaining X.

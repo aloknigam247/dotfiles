@@ -2,6 +2,11 @@
 
 What each of the user's repositories should have. A repository differs only where its `AGENTS.md` says why.
 
+## Guides and docs
+
+Start each repository with a root `AGENTS.md` and `README.md`. Add other pages only when needed.
+Follow [what goes where](information.md) for formatting, linking and keeping these pages current.
+
 ## Issues
 
 One clear outcome each, with the same labels in every repository. Copy them, with their colors, with
