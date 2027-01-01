@@ -77,6 +77,50 @@ function readSessionPlans(sessionId, logError) {
 The folder, file name and session checks need no comment. The last three statements in `try` stay together because they
 are one step: check the plan and keep it.
 
+## One-line statements
+
+These lines come from different places in one file.
+
+Before:
+
+```js
+if (!line) continue;
+
+if (!issues || typeof issues !== "object" || Array.isArray(issues)) throw new Error("Invalid issue list");
+
+const hasTitle = typeof issue.title === "string" && issue.title.length > 0;
+if (!hasTitle && (issue.open || issue.title !== null)) throw new Error("Invalid issue title");
+
+if (issue.status === null) delete issues[number];
+else issue.open = false;
+```
+
+After:
+
+```js
+if (!line) continue;
+
+if (!issues || typeof issues !== "object" || Array.isArray(issues)) {
+    throw new Error("Invalid issue list");
+}
+
+// Until an issue is loaded from GitHub, it has no title and is not open.
+const hasTitle = typeof issue.title === "string" && issue.title.length > 0;
+const isLoaded = issue.open || issue.title !== null;
+if (!hasTitle && isLoaded) {
+    throw new Error("Invalid issue title");
+}
+
+if (issue.status === null) {
+    delete issues[number];
+} else {
+    issue.open = false;
+}
+```
+
+The first line stays as it is, because it has one short condition and a plain `continue`. The title condition was hard
+to work out, so its second part got a name.
+
 ## Too many segments
 
 These lines are one step, so they belong together:
