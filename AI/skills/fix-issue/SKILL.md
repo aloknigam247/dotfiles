@@ -276,6 +276,10 @@ The subagent must return:
 
    One to three short sentences in simple words.
 
+   ## Added beyond the request
+
+   One bullet per addition, or "Nothing".
+
    ## Approach
 
    A concise explanation and the useful diff diagrams.
@@ -305,6 +309,11 @@ The subagent must return:
 
    Section rules:
 
+   - **Overview** also quotes each user message that changes the design in the issue. It replaces the issue for the
+     parts it redesigns; the rest of the issue still applies.
+   - **Added beyond the request** lists every check, fallback, option, output, file and test that the user did not ask
+     for and the requested behavior works without, including those plan review added. Say what goes wrong in normal use
+     without each one. If nothing does, leave it out of the plan.
    - Add **Root cause** after **Overview** only for bugs. Omit it for every other type.
    - **Approach** explains the design in plain language. Follow step 3's `approach` guidance on significant new
      responsibilities even when reusing issue research. Use concise bullets where they make distinct steps or decisions
@@ -358,7 +367,7 @@ The subagent must return:
    stop and report the blocker; do not ask for routine comment-by-comment approval or silently treat findings as
    resolved.
 3. Summarize the reviewed plan in chat (concise — the file has the detail), surfacing each significant new
-   responsibility, tradeoff, and justification from **Approach**.
+   responsibility, tradeoff, and justification from **Approach**, and every item in **Added beyond the request**.
 4. **⛔ HARD RULE — ALWAYS open the plan in mdview before asking for acceptance. No exceptions.**
    The `ask_user` accept/edit/reject gate in step 5 chat summary alone is never sufficient. Render the plan
    file with the release binary:
@@ -368,9 +377,11 @@ The subagent must return:
    Inspect every diagram in the rendered document. A diagram that fails to render is a blocking plan
    defect: fix it, repeat the review gate in step 4.2, reopen the plan, and confirm the diagram renders
    before asking for acceptance.
-5. `ask_user`: **accept / edit / reject**. On "edit", let the user edit the plan file, wait for
-   confirmation, re-read it, and repeat step 4.2 before re-presenting. Recheck the plan hash before accepting
-   approval; any edit invalidates the review. Require the plan-review gate in step 4.2 to pass before implementation.
+5. `ask_user`: **accept / edit / reject**, with the additions as a list from which the user can cross some out. On
+   "edit", let the user edit the plan file, wait for confirmation, re-read it, and repeat step 4.2 before re-presenting.
+   Before accepting approval, require the plan-review gate in step 4.2 to pass and recheck the plan hash. Then remove
+   the crossed-out additions from the plan, with everything that exists only for them, and note in the Overview that
+   the user crossed them out; this needs no new review. Any other edit invalidates the review.
 
 **Make zero edits to any tracked file before acceptance** (repro artifacts per step 2 excepted). The
 non-invasive repro from step 2 is the only pre-acceptance artifact.
