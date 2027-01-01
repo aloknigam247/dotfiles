@@ -38,9 +38,10 @@ Set-Location "D:\dotfiles"
 (Get-Item -LiteralPath "$env:APPDATA\lazygit\config.yml").Target
 ```
 
-The last line should show `D:\dotfiles\lazygit\config.yml`.
+The last line should show `D:\dotfiles\lazygit\config.yml`. To check the program as well as the link, open a new
+PowerShell 7 window and run `lazygit --version`. It should print the installed version.
 
-To choose other tools, read each tool's `setup.ps1`, then run `.\autosetup.ps1` from the same folder as Administrator.
+To choose other tools, read each tool's `setup.ps1`, then run `.\autosetup.ps1` from `D:\dotfiles` as Administrator.
 Use Up and Down to move, Space to mark tools and Enter to install the marked ones.
 
 If you install `powershell`, opening a PowerShell 7 tab in Windows Terminal can pull updates, then commit and push
