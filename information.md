@@ -60,9 +60,7 @@ change matters to someone choosing or using the product. An internal change alon
 Replace a decision in place or remove it when it no longer matters. Remove obsolete text, empty sections and
 broken links. If the answers still hold, leave them alone.
 
-Code review includes a dedicated documentation reviewer. It checks accuracy, placement, format and links,
-including affected pages not in the diff. It flags unnecessary README edits and asks for no new documentation
-when nothing a reader relies on changed.
+Code review checks accuracy, placement, format and links, including affected pages not in the diff.
 
 If a guide and the code disagree, find out which is right. Fix the wrong one within the agreed scope, or report
 the conflict if unsure or outside scope.
