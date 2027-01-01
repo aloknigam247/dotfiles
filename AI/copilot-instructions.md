@@ -32,6 +32,11 @@ The user's environment is **Windows with PowerShell 7**. Always use PowerShell s
 Write code to be read. The smallest change means less behavior, not fewer lines.
 
 * Separate the steps of a function with one empty line. Keep the lines of one step together.
+* Keep an `if` on one line only when it has one short condition, without `&&` or `||`, and then just `continue`, `break`
+  or `return`, with at most a simple value. Put the body of every other `if`, `else` and loop on its own line, in braces
+  where the language has them. This applies even when the rest of the file is more compact. Only two other things may
+  stay on one line: an `if` used as a value, such as `$size = if ($big) { 10 } else { 5 }`, and lines the repository's
+  formatter joins again.
 * Do not over-separate. If one block needs more than about five segments, move a step into a named function.
 * Name functions after what they do and variables after what they hold, such as `planFolder` instead of `tmp`.
 * Apply this to code you write or change. Convert other code only when asked, using the `make-readable` skill.
