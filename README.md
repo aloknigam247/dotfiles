@@ -65,8 +65,13 @@ menu, separated by commas. Each name is a folder containing `setup.ps1`.
 .\autosetup.ps1 -install lazygit, neovim
 ```
 
-If you use Neovim without this repository's PowerShell profile, run `$env:XDG_CONFIG_HOME = "D:\apps"` in each new
-PowerShell session before starting `nvim` so it can find its settings.
+Without this repository's PowerShell profile, set these paths in each new PowerShell session before starting `nvim`
+so Neovim can find its settings and installed tools:
+
+```ps1
+$env:XDG_CONFIG_HOME = "D:\apps"
+$env:XDG_DATA_HOME = "D:\apps"
+```
 
 ### Check
 
@@ -91,7 +96,8 @@ git pull
 git submodule update --init --recursive
 ```
 
-The update checks every setup folder, not just the ones you picked:
+The update checks every setup folder, not just the ones you picked. Have npm, pip and WinGet available for a full
+update. If one of them fails to list its installed packages, setup skips updates for those packages.
 
 - **Programs:** It updates only listed packages already installed on the PC. It can still install Scoop and fonts
   if they are missing.
