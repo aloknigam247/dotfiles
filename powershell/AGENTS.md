@@ -1,4 +1,4 @@
-# PowerShell navigation
+# PowerShell
 
 ## Purpose
 

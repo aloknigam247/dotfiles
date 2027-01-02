@@ -1,4 +1,4 @@
-# dotfiles navigation
+# dotfiles
 
 ## Purpose
 
@@ -22,7 +22,7 @@ Never needed; do not add code, options or checks for these, and leave existing s
 - Deduplicate packages, not config files. Different modules ship different files with the same name.
 - Deploy [Git config](git/setup.ps1) one way. Machine management edits the home file directly; a link would write
   through into Git. Keep the `.orig` include for the machine's original settings.
-  The [backup](README.md#git-settings) must not include itself.
+  The [backup](docs/install.md#git-settings) must not include itself.
 
 ## Where to look
 

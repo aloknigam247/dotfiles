@@ -1,0 +1,46 @@
+# Before you install
+
+Read [the installer](../autosetup.ps1) and each tool's `setup.ps1` first, for example [LazyGit](../lazygit/setup.ps1).
+Setup installs Scoop if needed and can update Scoop paths in the clone's PowerShell profile.
+
+## Back up your settings
+
+Setup can replace your settings and keeps only the first `.orig` backup.
+Copy whole folders, such as Neovim's `queries` and `snippets`, yourself. For a regular folder, `.orig` does not
+include the files inside.
+
+## What each tool needs
+
+Each name in [the menu](../README.md#install-with-the-menu) is a folder with a `setup.ps1` file.
+For either install method, prepare the tools you plan to select in the same PowerShell session you use for setup:
+
+- [AI](../AI/setup.ps1): Make sure npm, pip and WinGet are available.
+- [bat](../bat/setup.ps1): Install bat with Scoop first so setup can link the themes into its `current` folder.
+  Set `$SCOOP_APPS` to Scoop's apps folder, for example `$SCOOP_APPS = "D:\Scoop\apps"`.
+- [git](../git/setup.ps1): Check your [Git settings and backup](#git-settings). Install Node.js and npm first for
+  [commit checks](../git/commitlint.md#how-its-wired) in every repository.
+- [mdview](../mdview/setup.ps1): Set `$env:XDG_CONFIG_HOME = "D:\apps"` so setup links the settings under `D:\apps`
+  instead of the root of the drive. This option does not install the app.
+- [Neovim](../neovim/setup.ps1): Make sure npm and WinGet are available.
+- [powershell](../powershell/setup.ps1) and [windows_terminal](../windows_terminal/setup.ps1): Have WinGet available.
+- [win_pkgs](../win_pkgs/setup.ps1): Make sure pip and WinGet are available.
+
+Setup runs npm and pip before WinGet can install Node.js or Python. If either command was missing, make it
+available and repeat `-install` for the affected tools from `D:\dotfiles`, for example `.\autosetup.ps1 -install git`.
+`-update` does not add the skipped packages.
+
+## Git settings
+
+Installing `git` or running `-update` creates `~\.gitconfig` if missing or replaces it with
+[the repository's version](../git/.gitconfig) if it differs, even if yours is newer. Setup keeps only the first
+`~\.gitconfig.orig` backup and never copies your edits back.
+
+Selecting `git` installs `delta` for diffs and [custom hooks](../git/setup.ps1), but not Neovim, the configured
+editor, or GitHub CLI. For GitHub over HTTPS, these settings replace your sign-in helper with
+`C:\Program Files\GitHub CLI\gh.exe`. Install GitHub CLI separately or with [win_pkgs](../win_pkgs/setup.ps1)
+and sign in with `gh auth login`.
+
+On a new PC, there may be no original file to back up. If `~\.gitconfig` already includes `~/.gitconfig.orig`
+but the backup is missing, create it with just your own settings before installing `git` again or updating.
+Leave it empty if you have none. Otherwise setup can copy the include into the backup and Git will stop with
+an include loop.

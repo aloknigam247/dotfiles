@@ -22,6 +22,17 @@ Open Neovim with this config:
 NVIM_APPNAME=aloknigam247/dotfiles/neovim nvim
 ```
 
+### Neovim on Windows
+
+For Windows, [select `neovim` in the installer](../README.md#install-with-the-menu) instead.
+Without this repository's PowerShell profile, set these paths in each new PowerShell session before starting `nvim`
+so Neovim can find its settings and installed tools:
+
+```ps1
+$env:XDG_CONFIG_HOME = "D:\apps"
+$env:XDG_DATA_HOME = "D:\apps"
+```
+
 ## GUI settings
 
 See the GUI section in [init.vim](init.vim) for Dot cursor settings and Ctrl+mouse-wheel font-size mappings.
