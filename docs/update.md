@@ -1,5 +1,8 @@
 # Updating dotfiles
 
+If `git pull` would overwrite local edits, [the update](../README.md#update-tools-and-settings) stops before setup.
+Run `git status`, then commit or stash those edits before retrying.
+
 ## Programs
 
 The update checks every setup folder, not just the ones you picked. Have npm, pip and WinGet available for a full
@@ -21,5 +24,8 @@ or link the hooks those settings use.
 
 ## Automatic updates
 
-The PowerShell profile pulls the latest files before checking for changes. Its push includes settings copied back
-from your PC. You still need the manual update for installed programs.
+The PowerShell profile tries to pull the latest files. Even if the pull fails, it tries to commit and push any
+changes Git reports, including settings copied back from your PC. You still need the manual update for programs.
+
+Opening another tab with a clean working tree does not retry a failed push. Run `git status` in `D:\dotfiles`.
+If your branch is ahead, review the unpushed commits before retrying `git push`.

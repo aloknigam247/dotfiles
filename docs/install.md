@@ -4,6 +4,22 @@ Read [the installer](../autosetup.ps1) and each tool's `setup.ps1` first, for ex
 Setup installs Scoop if needed and can update Scoop paths in the clone's PowerShell profile.
 If Scoop is already installed, check for `D:\Scoop\shims` or, if `D:\Scoop` is absent, `$HOME\scoop\shims`.
 
+## Clone with SSH or GitHub CLI
+
+From `D:\`, use either command instead of [cloning over HTTPS](../README.md#start).
+
+With SSH:
+
+```ps1
+git clone --recurse-submodules git@github.com:aloknigam247/dotfiles.git
+```
+
+With GitHub CLI:
+
+```ps1
+gh repo clone https://github.com/aloknigam247/dotfiles.git -- --recurse-submodules
+```
+
 ## Back up your settings
 
 Setup can replace your settings and keeps only the first `.orig` backup.
