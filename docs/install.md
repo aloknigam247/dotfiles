@@ -37,6 +37,8 @@ For either install method, prepare the tools you plan to select in the same Powe
   Set `$SCOOP_APPS` to Scoop's apps folder, for example `$SCOOP_APPS = "D:\Scoop\apps"`.
 - [git](../git/setup.ps1): Check your [Git settings and backup](#git-settings). Install Node.js and npm first for
   [commit checks](../git/commitlint.md#how-its-wired) in every repository.
+- [lazygit](../lazygit/config.yml): The default diff view needs `delta`. Without it, press `|` in LazyGit to use
+  Git's own diff view.
 - [mdview](../mdview/setup.ps1): Set `$env:XDG_CONFIG_HOME = "D:\apps"` so setup links the settings under `D:\apps`
   instead of the root of the drive. This option does not install the app.
 - [Neovim](../neovim/setup.ps1): Make sure npm and WinGet are available.
