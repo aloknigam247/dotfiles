@@ -13,7 +13,7 @@ the guide. If the action is already clear, add only the constraint. Reuse the ex
 | A product constraint that must never be broken | One line under **Boundaries** in the root `AGENTS.md`, even when several modules enforce it. Link from there to any explanation. |
 | What the product is for, who relies on it, what it excludes or what was decided for the whole product | Root `AGENTS.md` |
 | What one module is for, how it is used, its decisions and pitfalls | `<module>/AGENTS.md`. Use the owner's guide even if it has many callers. For a small area without a directory, use a named section in its parent's guide. |
-| Why someone would use the product and how to get started | `README.md`, for human users only. Leave out implementation details, contributor procedures and AI instructions. |
+| What the product does, why it is worth using, how to start and how to do common tasks | `README.md`, for human users only. Link to details and exceptions. Leave out implementation details, contributor procedures and AI instructions. |
 | How to perform a task, use a setting or recover | `docs/<task>.md` for a task or `docs/<subject>.md` for a reference. Prefer the affected component's own user docs for behavior specific to it. |
 | How a design fits together | If a design needs more than a few sentences, use `docs/design/<subject>.md` and link to it from the guide. |
 | A specific question no one module owns, including a shared failure and its remedy | A knowledge page at `docs/knowledge/<subject>.md`. Name it after the shared subject, not the incident. |
@@ -47,7 +47,7 @@ Keep established formats. For new pages use a descriptive title and these headin
 
 | Page | Format | Example |
 | --- | --- | --- |
-| README | Say who it helps and what they can do. Show the benefit with one working example under `## Start`. Link to user guides under `## More`. | Preview a local note without uploading it. Open the file to see the result. Link to printing and settings. |
+| README | Aim for 120 lines, excluding images. After the title, say what the product does and why it helps in one or two sentences. `## Features`: 5 to 8 lines, most useful first, each starting with a bold benefit and a short explanation. Use a real screenshot if the repository has one, never a mockup. `## Start`: the shortest path to a first result. `## Usage`: 4 to 8 tasks, each with a `###` heading in the user's words, one or two sentences and the command, keys or steps. `## More`: link to details with half a sentence per link. | Preview notes without uploading them. **Work offline** with local previews. Open a file to start. Under `### Print a note`, press Ctrl+P and select a printer. Link to print settings. |
 | User docs | One `##` per task or setting. Give prerequisites, action, result and recovery as needed. | Print: select a printer and choose Print. If offline, check the queue before retrying. |
 | Design | `## Purpose`, `## Boundaries`, `## Decisions`, `## Check` | Print the preview. Windows delivers the print job. Send it once: no answer does not mean it failed. Check with a delayed receipt. |
 | Knowledge page | One `##` per question. Give the situation, action and how to check it. | Why do fonts change on paper? Check the printer's font substitution. Compare with a PDF of the same note. |
