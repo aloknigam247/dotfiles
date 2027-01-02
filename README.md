@@ -67,12 +67,12 @@ Start PowerShell 7 **as Administrator** with `pwsh -NoProfile`. [Check what will
 Set-Location "D:\dotfiles"
 git pull && git submodule update --init --recursive && .\autosetup.ps1 -update
 ```
-- Setup updates only installed packages, with [exceptions for Scoop and fonts](docs/update.md#programs).
-- Newer Copilot and Windows Terminal settings on your PC are copied back into the repository.
-- The repository's Git settings replace yours, even if you skipped `git`.
+- Setup updates only installed packages, with [some exceptions](docs/update.md#programs).
+- Newer [Copilot and Windows Terminal settings](docs/update.md#copied-settings) are copied from your PC to the clone.
+- The repository's [Git settings](docs/update.md#git-settings) replace yours, even if you skipped `git`.
 - For new tools or settings links, [run the installer again](#install-with-the-menu).
 
-With the `powershell` module, a new PowerShell 7 tab in Windows Terminal pulls, commits and pushes **all changes**
+With the `powershell` module, a new PowerShell 7 tab in Windows Terminal commits and pushes **all changes**
 in the clone. Use `pwsh -NoProfile` to skip [automatic updates](docs/update.md#automatic-updates).
 
 ## More

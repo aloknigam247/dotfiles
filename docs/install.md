@@ -23,6 +23,7 @@ For either install method, prepare the tools you plan to select in the same Powe
   instead of the root of the drive. This option does not install the app.
 - [Neovim](../neovim/setup.ps1): Make sure npm and WinGet are available.
 - [powershell](../powershell/setup.ps1) and [windows_terminal](../windows_terminal/setup.ps1): Have WinGet available.
+  For `powershell`, also select `win_pkgs` unless ripgrep and MSYS2 are already under `D:\Scoop\apps`.
 - [win_pkgs](../win_pkgs/setup.ps1): Make sure pip and WinGet are available.
 
 Setup runs npm and pip before WinGet can install Node.js or Python. If either command was missing, make it
