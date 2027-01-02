@@ -116,7 +116,7 @@ To skip the profile, start the tab with `pwsh -NoProfile`.
 
 ## Guides for single tools
 
-Each link opens a page in this repository about using that tool.
+These links open user guides in this repository, including one for Visual Studio, which you install separately.
 
 - [cptower](cptower/README.md#run): run the service for Copilot sessions and choose a GitHub account.
 - [Git commit checks](git/commitlint.md#commit-format): see the commit message format and find the rules it must pass.
