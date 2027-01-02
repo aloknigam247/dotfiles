@@ -78,7 +78,8 @@ If you use `pwsh -NoProfile` or didn't install `powershell`, [set the theme and 
 Run `nvim README.md` from `D:\dotfiles` and let the plugins install on first launch.
 
 ### Share a setting with another PC
-From `D:\dotfiles` in `pwsh -NoProfile`, edit `lazygit\config.yml` and review `git diff HEAD -- lazygit\config.yml`.
+From `D:\dotfiles` in `pwsh -NoProfile`, edit `lazygit\config.yml` and review the change with
+`git --no-pager diff HEAD -- lazygit\config.yml` before committing:
 
 ```ps1
 git commit --only -m "chore(git): adjust lazygit settings" -- lazygit\config.yml
