@@ -51,15 +51,6 @@ Separate menu names with commas. For example, to install LazyGit and [Neovim](ne
 .\autosetup.ps1 -install lazygit, neovim
 ```
 
-### Check
-If you installed LazyGit, start a new PowerShell 7 session with `pwsh -NoProfile` to skip
-[automatic updates](docs/update.md#automatic-updates). Run:
-```ps1
-lazygit --version
-(Get-Item -LiteralPath "$env:APPDATA\lazygit\config.yml").Target
-```
-You should see the installed version and `D:\dotfiles\lazygit\config.yml`.
-
 ## Update
 
 Start PowerShell 7 **as Administrator** with `pwsh -NoProfile`. [Check what will change](docs/update.md) first.
