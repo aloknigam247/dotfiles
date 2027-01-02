@@ -19,7 +19,7 @@ Search the named section or plugin repository string before searching the whole 
 | Commands and shared mappings | `Commands` and `Mappings` sections in `init.lua`. |
 | Debugging | `Debugger` section in `init.lua`. |
 | Language servers | `LSP` section in `init.lua`, including Mason and `vim.lsp.config`. |
-| Markdown preview | [README workflow](README.md#markdown-preview). |
+| Markdown preview | [Preview a saved file](../docs/install.md#markdown-preview). |
 | Queries | [queries](queries/), grouped by Treesitter language. |
 | Snippets | [snippets](snippets/), including [markdown.json](snippets/markdown.json). |
 | Spelling | [en.utf-8.add](en.utf-8.add). |

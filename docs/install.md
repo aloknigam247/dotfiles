@@ -2,6 +2,7 @@
 
 Read [the installer](../autosetup.ps1) and each tool's `setup.ps1` first, for example [LazyGit](../lazygit/setup.ps1).
 Setup installs Scoop if needed and can update Scoop paths in the clone's PowerShell profile.
+If Scoop is already installed, check for `D:\Scoop\shims` or, if `D:\Scoop` is absent, `$HOME\scoop\shims`.
 
 ## Back up your settings
 
@@ -15,6 +16,7 @@ Each name in [the menu](../README.md#install-with-the-menu) is a folder with a `
 For either install method, prepare the tools you plan to select in the same PowerShell session you use for setup:
 
 - [AI](../AI/setup.ps1): Make sure npm, pip and WinGet are available.
+  The [calculator](../mcp/server.py) needs the `mcp` package in the Python environment Copilot uses.
 - [bat](../bat/setup.ps1): Install bat with Scoop first so setup can link the themes into its `current` folder.
   Set `$SCOOP_APPS` to Scoop's apps folder, for example `$SCOOP_APPS = "D:\Scoop\apps"`.
 - [git](../git/setup.ps1): Check your [Git settings and backup](#git-settings). Install Node.js and npm first for
@@ -46,3 +48,19 @@ On a new PC, there may be no original file to back up. If `~\.gitconfig` already
 but the backup is missing, create it with just your own settings before installing `git` again or updating.
 Leave it empty if you have none. Otherwise setup can copy the include into the backup and Git will stop with
 an include loop.
+
+## Neovim
+
+Without this repository's PowerShell profile, set the theme (`dark` or `light`) and paths in each new PowerShell
+session before starting `nvim` so Neovim can find its settings and installed tools:
+
+```ps1
+$env:THEME = "dark"
+$env:XDG_CONFIG_HOME = "D:\apps"
+$env:XDG_DATA_HOME = "D:\apps"
+```
+
+### Markdown preview
+
+Save the file, then run `:Mdview`. It needs the local mdview release configured in [init.lua](../neovim/init.lua).
+Unnamed, modified, unreadable or non-file buffers are rejected.

@@ -1,8 +1,5 @@
 # Updating dotfiles
 
-Use the [update commands](../README.md#update) to get the latest files and the matching submodule versions.
-Run `.\autosetup.ps1 -update` only after both Git commands succeed.
-
 ## Programs
 
 The update checks every setup folder, not just the ones you picked. Have npm, pip and WinGet available for a full

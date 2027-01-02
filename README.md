@@ -28,8 +28,7 @@ gh repo clone https://github.com/aloknigam247/dotfiles.git -- --recurse-submodul
 **Setup replaces your settings; back up what you want to keep.** See [before you install](docs/install.md).
 Start PowerShell 7 **as Administrator** with `pwsh -NoProfile`, then run:
 ```ps1
-Set-Location "D:\dotfiles"
-.\autosetup.ps1
+Set-Location "D:\dotfiles" && .\autosetup.ps1
 ```
 
 The menu starts with nothing marked. Here is part of it after marking `lazygit`:
@@ -46,7 +45,7 @@ Package List: (space to select, enter to install)
 
 ### Install by name
 To skip the menu, [prepare your tools](docs/install.md) and use `pwsh -NoProfile` **as Administrator** in `D:\dotfiles`.
-Separate menu names with commas. For example, to install LazyGit and [Neovim](neovim/README.md#neovim-on-windows):
+Separate menu names with commas. For example, to install LazyGit and [Neovim](docs/install.md#neovim):
 ```ps1
 .\autosetup.ps1 -install lazygit, neovim
 ```
@@ -55,8 +54,7 @@ Separate menu names with commas. For example, to install LazyGit and [Neovim](ne
 
 Start PowerShell 7 **as Administrator** with `pwsh -NoProfile`. [Check what will change](docs/update.md) first.
 ```ps1
-Set-Location "D:\dotfiles"
-git pull && git submodule update --init --recursive && .\autosetup.ps1 -update
+Set-Location "D:\dotfiles" && git pull && git submodule update --init --recursive && .\autosetup.ps1 -update
 ```
 - Setup updates only installed packages, with [some exceptions](docs/update.md#programs).
 - Newer [Copilot and Windows Terminal settings](docs/update.md#copied-settings) are copied from your PC to the clone.
@@ -73,7 +71,7 @@ These links open user guides in this repository, including one for Visual Studio
 - [Before you install](docs/install.md): check tool requirements and back up settings.
 - [cptower](cptower/README.md#run): run the service for Copilot sessions and choose a GitHub account.
 - [Git commit checks](git/commitlint.md#commit-format): see the commit message format and find the rules it must pass.
-- [Neovim](neovim/README.md#markdown-preview): preview a saved Markdown file with mdview.
+- [Neovim](docs/install.md#markdown-preview): preview a saved Markdown file with mdview.
 - [PowerShell predictor](powershell/PSDirectoryPredictor/README.md): get folder and command suggestions from history.
 - [Updates](docs/update.md): see which programs and settings change and what gets pushed.
 - [Vim](vim/README.md): look up commands for tabs, marks and repeated edits.
