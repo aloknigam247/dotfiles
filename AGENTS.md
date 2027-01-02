@@ -71,8 +71,8 @@ Read the selected module's setup first: these scripts change installed software 
   user settings back into the repository, so new links or copy destinations need `-install`.
   Selecting a module also runs `updateScoopAppPaths`, which rewrites `$scoop_app_paths` in
   [powershell/profile.ps1](powershell/profile.ps1).
-  For `$files_copy`, only `-update` compares timestamps. `-install` overwrites a differing live file even if it
-  is newer. The first backup is kept, not refreshed. `$files_deploy` never copies home edits back.
+  For `$files_copy`, only `-update` compares timestamps. `-install` can overwrite a newer live file.
+  The first backup is kept, not refreshed. `$files_deploy` never copies home edits back.
 
 ## Exceptions
 

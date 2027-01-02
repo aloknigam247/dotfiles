@@ -31,11 +31,14 @@ gh repo clone https://github.com/aloknigam247/dotfiles.git -- --recurse-submodul
 ### Install with the menu
 
 Read [the installer](autosetup.ps1) and each tool's `setup.ps1` first, for example [LazyGit](lazygit/setup.ps1).
-**Back up settings you want to keep.** Setup can replace them and keeps only the first `.orig` backup.
-It installs Scoop if needed and can update Scoop paths in the clone's PowerShell profile.
-For [Neovim](neovim/setup.ps1), make sure npm and WinGet are available before you start.
+Setup installs Scoop if needed and can update Scoop paths in the clone's PowerShell profile.
 
-Open PowerShell 7 **as Administrator** and run:
+**Back up settings you want to keep.** Setup can replace them and keeps only the first `.orig` backup.
+Copy whole folders, such as Neovim's `queries` and `snippets`, yourself. For a regular folder, `.orig` does not
+include the files inside.
+
+Start PowerShell 7 **as Administrator** with `pwsh -NoProfile` to skip [automatic updates](#automatic-updates).
+Run:
 
 ```ps1
 Set-Location "D:\dotfiles"
@@ -56,21 +59,22 @@ Package List: (space to select, enter to install)
 - **Space** marks `[x]` or unmarks `[ ]` the current row.
 - **Enter** installs only the marked tools. In this example, that is LazyGit, not mdview.
 
+[LazyGit's settings](lazygit/config.yml) use `delta` to show changes and Neovim to edit files.
+Selecting only `lazygit` does not install either tool.
+
 ### Install by name
 
-To skip the menu, run this instead from `D:\dotfiles` in PowerShell 7 **as Administrator**. Use the names from the
-menu, separated by commas. Each name is a folder containing `setup.ps1`.
+For the same result without the menu, run this from `D:\dotfiles` in `pwsh -NoProfile` **as Administrator**:
+
+```ps1
+.\autosetup.ps1 -install lazygit
+```
+
+Use the names from the menu. Each is a folder with a `setup.ps1` file. To install several tools, separate their
+names with commas. For example, to include [Neovim](#neovim-on-windows):
 
 ```ps1
 .\autosetup.ps1 -install lazygit, neovim
-```
-
-Without this repository's PowerShell profile, set these paths in each new PowerShell session before starting `nvim`
-so Neovim can find its settings and installed tools:
-
-```ps1
-$env:XDG_CONFIG_HOME = "D:\apps"
-$env:XDG_DATA_HOME = "D:\apps"
 ```
 
 ### Check
@@ -107,6 +111,10 @@ update. If one of them fails to list its installed packages, setup skips updates
 - **Git settings:** Setup creates `~\.gitconfig` if missing or replaces it with the repository's version if it
   differs, even if yours is newer. It keeps only the first `~\.gitconfig.orig` backup and never copies your edits back.
 
+**Even if you skipped `git`,** check [the Git settings](git/.gitconfig) before updating. They use GitHub CLI for
+GitHub sign-in, `delta` for diffs, Neovim for editing and [custom hooks](git/setup.ps1). The update applies these
+settings without installing missing tools or linking the hooks.
+
 After both Git commands succeed, run:
 
 ```ps1
@@ -133,3 +141,14 @@ These links open user guides in this repository, including one for Visual Studio
 - [Vim](vim/README.md): look up commands for tabs, marks and repeated edits.
 - [Visual Studio](mappings.md#visual-studio-ide): find shortcuts for definitions and references.
 - [VS Code](mappings.md#visual-studio-code): look up shortcuts for file navigation and editing with multiple cursors.
+
+### Neovim on Windows
+
+Make sure npm and WinGet are available before [installing Neovim](neovim/setup.ps1).
+Without this repository's PowerShell profile, set these paths in each new PowerShell session before starting `nvim`
+so Neovim can find its settings and installed tools:
+
+```ps1
+$env:XDG_CONFIG_HOME = "D:\apps"
+$env:XDG_DATA_HOME = "D:\apps"
+```
