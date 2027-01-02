@@ -65,6 +65,9 @@ menu, separated by commas. Each name is a folder containing `setup.ps1`.
 .\autosetup.ps1 -install lazygit, neovim
 ```
 
+If you use Neovim without this repository's PowerShell profile, run `$env:XDG_CONFIG_HOME = "D:\apps"` in each new
+PowerShell session before starting `nvim` so it can find its settings.
+
 ### Check
 
 If you installed LazyGit, start a new PowerShell 7 session with `pwsh -NoProfile` to skip
@@ -109,10 +112,9 @@ After both Git commands succeed, run:
 
 ### Automatic updates
 
-If you installed the `powershell` module, opening a PowerShell 7 tab in Windows Terminal runs `git pull` in
-`D:\dotfiles`. If Git sees changes there, the profile commits **all of them**, including settings copied back
-from your PC, and pushes the current branch. It does not run `.\autosetup.ps1 -update`.
-To skip the profile, start the tab with `pwsh -NoProfile`.
+If you installed the `powershell` module, start a tab with `pwsh -NoProfile` to keep your edits local.
+A normal PowerShell 7 tab in Windows Terminal pulls the latest files, then commits and pushes **all changes**
+in the clone, including settings copied back from your PC. You still need the manual update for installed programs.
 
 ## Guides for single tools
 
