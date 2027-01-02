@@ -1,7 +1,7 @@
 # Updating dotfiles
 
-If `git pull` would overwrite local edits, [the update](../README.md#update-tools-and-settings) stops before setup.
-Run `git status`, then commit or stash those edits before retrying.
+[The update](../README.md#update-tools-and-settings) stops before setup if `git pull` fails.
+If edits in the clone block the pull, run `git status`, then commit or stash the edits before retrying.
 
 ## Programs
 
@@ -12,8 +12,11 @@ Setup can install Scoop and fonts if they are missing.
 
 ## Copied settings
 
-For Copilot and Windows Terminal, setup compares the last modified time of each existing `settings.json` with its
-copy in the repository. The newer file replaces the older one without a new backup.
+**Before pulling**, back up any edits to the `settings.json` files used by [Copilot](../AI/setup.ps1) and
+[Windows Terminal](../windows_terminal/setup.ps1). Git cannot stash changes outside the clone.
+
+Setup compares the last modified times of each pair of files and replaces the older one without a new backup.
+If a pull rewrites a file in the clone, the time of the pull can make that copy look newer than your edits.
 
 If a settings file is missing on your PC, [run the installer again](../README.md#install-with-the-menu) to create it.
 
