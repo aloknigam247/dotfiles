@@ -40,14 +40,20 @@ include the files inside.
 Start PowerShell 7 **as Administrator** with `pwsh -NoProfile` to skip [automatic updates](#automatic-updates).
 For either install method, prepare the tools you plan to select in that session:
 
+- [AI](AI/setup.ps1): Make sure npm, pip and WinGet are available.
 - [bat](bat/setup.ps1): Install bat with Scoop first so setup can link the themes into its `current` folder.
   Set `$SCOOP_APPS` to Scoop's apps folder, for example `$SCOOP_APPS = "D:\Scoop\apps"`.
 - [git](git/setup.ps1): Check your [Git settings and backup](#git-settings). Install Node.js and npm first for
-  [commit checks](git/commitlint.md#how-its-wired) in every repository. If npm was missing, run
-  `.\autosetup.ps1 -install git` again from `D:\dotfiles` once npm works.
+  [commit checks](git/commitlint.md#how-its-wired) in every repository.
 - [mdview](mdview/setup.ps1): Set `$env:XDG_CONFIG_HOME = "D:\apps"` so setup links the settings under `D:\apps`
   instead of the root of the drive. This option does not install the app.
 - [Neovim](neovim/setup.ps1): Make sure npm and WinGet are available.
+- [powershell](powershell/setup.ps1) and [windows_terminal](windows_terminal/setup.ps1): Make sure WinGet is available.
+- [win_pkgs](win_pkgs/setup.ps1): Make sure pip and WinGet are available.
+
+Setup runs npm and pip before WinGet can install Node.js or Python. If either command was missing, make it
+available and repeat `-install` for the affected tools from `D:\dotfiles`, for example `.\autosetup.ps1 -install git`.
+`-update` does not add the skipped packages.
 
 ### Install with the menu
 
