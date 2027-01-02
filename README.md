@@ -161,9 +161,13 @@ These links open user guides in this repository, including one for Visual Studio
 ### Git settings
 
 Installing `git` or running `-update` creates `~\.gitconfig` if missing or replaces it with
-[the repository's version](git/.gitconfig) if it differs, even if yours is newer. It uses GitHub CLI for GitHub
-sign-in, `delta` for diffs, Neovim for editing and [custom hooks](git/setup.ps1). Setup keeps only the first
+[the repository's version](git/.gitconfig) if it differs, even if yours is newer. Setup keeps only the first
 `~\.gitconfig.orig` backup and never copies your edits back.
+
+Selecting `git` installs `delta` for diffs and [custom hooks](git/setup.ps1), but not Neovim, the configured
+editor, or GitHub CLI. For GitHub over HTTPS, these settings replace your sign-in helper with
+`C:\Program Files\GitHub CLI\gh.exe`. Install GitHub CLI separately or with [win_pkgs](win_pkgs/setup.ps1)
+and sign in with `gh auth login`.
 
 On a new PC, there may be no original file to back up. If `~\.gitconfig` already includes `~/.gitconfig.orig`
 but the backup is missing, create it with just your own settings before installing `git` again or updating.
