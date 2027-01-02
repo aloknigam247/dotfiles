@@ -28,7 +28,7 @@ Or use GitHub CLI:
 gh repo clone https://github.com/aloknigam247/dotfiles.git -- --recurse-submodules
 ```
 
-### Install with the menu
+### Before installing
 
 Read [the installer](autosetup.ps1) and each tool's `setup.ps1` first, for example [LazyGit](lazygit/setup.ps1).
 Setup installs Scoop if needed and can update Scoop paths in the clone's PowerShell profile.
@@ -38,7 +38,20 @@ Copy whole folders, such as Neovim's `queries` and `snippets`, yourself. For a r
 include the files inside.
 
 Start PowerShell 7 **as Administrator** with `pwsh -NoProfile` to skip [automatic updates](#automatic-updates).
-Run:
+For either install method, prepare the tools you plan to select in that session:
+
+- [bat](bat/setup.ps1): Install bat with Scoop first so setup can link the themes into its `current` folder.
+  Set `$SCOOP_APPS` to Scoop's apps folder, for example `$SCOOP_APPS = "D:\Scoop\apps"`.
+- [git](git/setup.ps1): Check your [Git settings and backup](#git-settings). Install Node.js and npm first for
+  [commit checks](git/commitlint.md#how-its-wired) in every repository. If npm was missing, run
+  `.\autosetup.ps1 -install git` again from `D:\dotfiles` once npm works.
+- [mdview](mdview/setup.ps1): Set `$env:XDG_CONFIG_HOME = "D:\apps"` so setup links the settings under `D:\apps`
+  instead of the root of the drive. This option does not install the app.
+- [Neovim](neovim/setup.ps1): Make sure npm and WinGet are available.
+
+### Install with the menu
+
+In that PowerShell session, run:
 
 ```ps1
 Set-Location "D:\dotfiles"
@@ -64,7 +77,8 @@ Selecting only `lazygit` does not install either tool.
 
 ### Install by name
 
-For the same result without the menu, run this from `D:\dotfiles` in `pwsh -NoProfile` **as Administrator**:
+For the same result without the menu, [prepare the same PowerShell session](#before-installing) and run this
+from `D:\dotfiles`:
 
 ```ps1
 .\autosetup.ps1 -install lazygit
@@ -108,12 +122,8 @@ update. If one of them fails to list its installed packages, setup skips updates
 - **Copied settings:** For Copilot and Windows Terminal, setup compares the last modified time of each existing
   `settings.json` with its copy in the repository. The newer file replaces the older one without a new backup.
   If the file on your PC is newer, the update copies it back into the repository.
-- **Git settings:** Setup creates `~\.gitconfig` if missing or replaces it with the repository's version if it
-  differs, even if yours is newer. It keeps only the first `~\.gitconfig.orig` backup and never copies your edits back.
-
-**Even if you skipped `git`,** check [the Git settings](git/.gitconfig) before updating. They use GitHub CLI for
-GitHub sign-in, `delta` for diffs, Neovim for editing and [custom hooks](git/setup.ps1). The update applies these
-settings without installing missing tools or linking the hooks.
+- **Git settings:** Even if you skipped `git`, the update can replace `~\.gitconfig` without installing missing
+  tools or linking the hooks. [Check your Git settings and backup](#git-settings) first.
 
 After both Git commands succeed, run:
 
@@ -122,7 +132,7 @@ After both Git commands succeed, run:
 ```
 
 `-update` skips new tools and settings links. To add them or create a missing copy of your app settings,
-[run the installer again](#install-with-the-menu).
+[run the installer again](#before-installing).
 
 ### Automatic updates
 
@@ -142,9 +152,20 @@ These links open user guides in this repository, including one for Visual Studio
 - [Visual Studio](mappings.md#visual-studio-ide): find shortcuts for definitions and references.
 - [VS Code](mappings.md#visual-studio-code): look up shortcuts for file navigation and editing with multiple cursors.
 
+### Git settings
+
+Installing `git` or running `-update` creates `~\.gitconfig` if missing or replaces it with
+[the repository's version](git/.gitconfig) if it differs, even if yours is newer. It uses GitHub CLI for GitHub
+sign-in, `delta` for diffs, Neovim for editing and [custom hooks](git/setup.ps1). Setup keeps only the first
+`~\.gitconfig.orig` backup and never copies your edits back.
+
+On a new PC, there may be no original file to back up. If `~\.gitconfig` already includes `~/.gitconfig.orig`
+but the backup is missing, create it with just your own settings before installing `git` again or updating.
+Leave it empty if you have none. Otherwise setup can copy the include into the backup and Git will stop with
+an include loop.
+
 ### Neovim on Windows
 
-Make sure npm and WinGet are available before [installing Neovim](neovim/setup.ps1).
 Without this repository's PowerShell profile, set these paths in each new PowerShell session before starting `nvim`
 so Neovim can find its settings and installed tools:
 
